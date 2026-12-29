@@ -2252,3 +2252,61 @@ body.is-fighting .activity-banner {
   height: 135px;
   border: 0;
 }
+
+/* COMPACT IN-GAME CHAT BAR */
+.chat-bar {
+  position: fixed;
+  left: 16px;
+  bottom: 122px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  z-index: 30;
+  width: min(290px, calc(100vw - 32px));
+}
+
+.chat-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(2, 6, 23, 0.65);
+  color: #f8fafc;
+  font-size: 12px;
+  outline: none;
+}
+
+.chat-bar input:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+}
+
+.chat-send-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #f97316;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.chat-send-btn:hover {
+  background: #ea580c;
+}
+
+body.is-fighting .chat-bar,
+body.is-padel .chat-bar,
+body.is-futsal .chat-bar,
+body.is-billiard .chat-bar,
+body.is-race .chat-bar {
+  display: none;
+}

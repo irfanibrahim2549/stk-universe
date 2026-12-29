@@ -14,6 +14,7 @@ import { TetrisGame } from './engine/tetris.js';
 import { BilliardGame } from './engine/billiard.js';
 import { DragRaceEngine } from './engine/race.js';
 import { BaristaGame, BARISTA_RECIPES } from './engine/barista.js';
+import { NetClient } from './engine/net.js';
 import { HudManager } from './ui/hud.js';
 
 const canvas = document.getElementById('world-canvas');
@@ -46,6 +47,8 @@ const state = {
   },
   player: {
     name: 'Kamu',
+    bubbleText: '',
+    bubbleTimer: 0,
     x: 17.5,
     y: 19.0,
     facing: { x: 0, y: -1 },
@@ -2365,7 +2368,43 @@ function getMoveDirFromEvent(e) {
   return null;
 }
 
+const net = new NetClient(
+  (msg) => {
+    hud.showToast(`${msg.name}: ${msg.text}`);
+  },
+  () => {}
+);
+state.remotePlayersInRoom = [];
+
+const elChatBar = document.getElementById('chat-bar');
+const elChatInput = document.getElementById('chat-input');
+if (elChatBar && elChatInput) {
+  elChatBar.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const txt = elChatInput.value.trim();
+    elChatInput.value = '';
+    elChatInput.blur();
+    if (!txt) return;
+    state.player.bubbleText = txt;
+    state.player.bubbleTimer = 5.2;
+    sound.playClick();
+    net.sendChat(txt, state);
+  });
+}
+
 window.addEventListener('keydown', (e) => {
+  // Let user type freely inside the chat input without triggering WASD/E hotkeys!
+  if (document.activeElement === elChatInput) {
+    if (e.key === 'Escape') {
+      elChatInput.blur();
+    }
+    return;
+  }
+  if (state.started && e.key === 'Enter' && !hud.isAnyModalOpen() && !fight.active && !padel.active && !futsal.active && !billiard.active && !race.active) {
+    e.preventDefault();
+    elChatInput?.focus();
+    return;
+  }
   if (!elCinemaOverlay.classList.contains('is-hidden')) {
     if (e.key.toLowerCase() === 'escape') closeCinemaCutscene();
     return;
@@ -2954,6 +2993,11 @@ function update(dt) {
       if (state.player.buff.remaining <= 0) state.player.buff = null;
     }
   }
+
+  // Update player chat bubble timer & multiplayer WebSocket client
+  if (state.player.bubbleTimer > 0) state.player.bubbleTimer = Math.max(0, state.player.bubbleTimer - dt);
+  net.update(dt, state);
+  state.remotePlayersInRoom = net.getPlayersInRoom(state.activeInterior ? state.activeInterior.id : 'outdoor');
 
   // 4. Update active NPCs
   const npcs = getActiveNpcs();

@@ -336,6 +336,16 @@ export class IsoRenderer {
       });
     }
 
+    // Remote multiplayer players in the same room (live WebSocket sync!)
+    if (state.remotePlayersInRoom && state.remotePlayersInRoom.length > 0) {
+      for (const rp of state.remotePlayersInRoom) {
+        drawList.push({
+          depth: depthKey(rp.x, rp.y, 0.075),
+          draw: () => this.drawCharacterOrCat(ctx, rp, time, lighting, false, null),
+        });
+      }
+    }
+
     // Sort painter's order back-to-front
     drawList.sort((a, b) => a.depth - b.depth);
     for (const item of drawList) {
@@ -346,7 +356,7 @@ export class IsoRenderer {
     this.renderParticles(ctx, particles, lighting, Boolean(activeInterior));
 
     // 6. Render ambient NPC speech bubbles, active [E] prompt, & in-world Activity Timer
-    this.renderOverlays(ctx, npcs, player, nearestInteractable, time, activity);
+    this.renderOverlays(ctx, npcs, player, nearestInteractable, time, activity, state.remotePlayersInRoom || []);
 
     ctx.restore(); // end camera transform
 
@@ -3909,7 +3919,7 @@ export class IsoRenderer {
     }
   }
 
-  renderOverlays(ctx, npcs, player, nearest, time, activity = null) {
+  renderOverlays(ctx, npcs, player, nearest, time, activity = null, remotePlayers = []) {
     // Ambient speech bubbles above NPCs (skip if active [E] prompt is on the same NPC)
     for (const npc of npcs) {
       if (nearest && nearest.kind === 'npc' && nearest.ref === npc) continue;
@@ -3935,6 +3945,37 @@ export class IsoRenderer {
         ctx.fillText(npc.bubbleText, p.x, p.y - bh / 2);
         ctx.restore();
       }
+    }
+
+    // Ambient speech bubbles above Player & Remote Players!
+    const chatBubbles = [];
+    if (player.bubbleText && player.bubbleTimer > 0 && !activity) {
+      chatBubbles.push({ x: player.x, y: player.y, text: player.bubbleText, timer: player.bubbleTimer, isSelf: true });
+    }
+    for (const rp of remotePlayers) {
+      if (rp.bubbleText && rp.bubbleTimer > 0) {
+        chatBubbles.push({ x: rp.x, y: rp.y, text: rp.bubbleText, timer: rp.bubbleTimer, isSelf: false });
+      }
+    }
+    for (const cb of chatBubbles) {
+      const p = worldToIso(cb.x, cb.y, 62);
+      ctx.save();
+      ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      const tw = ctx.measureText(cb.text).width;
+      const bw = tw + 20;
+      const bh = 25;
+      ctx.globalAlpha = Math.min(1, cb.timer * 1.4);
+      ctx.fillStyle = '#ffffff';
+      this.roundRect(ctx, p.x - bw / 2, p.y - bh, bw, bh, 11);
+      ctx.fill();
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cb.text, p.x, p.y - bh / 2);
+      ctx.restore();
     }
 
     // In-World Floating Activity Countdown Capsule above Player!

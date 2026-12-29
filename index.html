@@ -140,9 +140,21 @@
         </button>
       </div>
       <div class="controls-hint">
-        <kbd>WASD</kbd> / Klik Jalan · <kbd>E</kbd> Interaksi / Naik Motor·Mobil · <kbd>F</kbd> Turun · <kbd>Tab</kbd> HP · <kbd>I</kbd> Tas
+        <kbd>WASD</kbd> / Klik Jalan · <kbd>E</kbd> Interaksi · <kbd>Enter</kbd> Chat · <kbd>Tab</kbd> HP · <kbd>I</kbd> Tas
       </div>
     </nav>
+
+    <!-- COMPACT IN-GAME CHAT BAR -->
+    <form id="chat-bar" class="chat-bar" autocomplete="off">
+      <input
+        id="chat-input"
+        type="text"
+        maxlength="80"
+        placeholder="Ketik chat [Enter]..."
+        aria-label="Ketik pesan chat"
+      />
+      <button type="submit" class="chat-send-btn">Kirim</button>
+    </form>
 
     <!-- BOTTOM-RIGHT HUD: Isometric Neighborhood Minimap -->
     <div class="hud-bottom-right">
