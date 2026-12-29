@@ -1,0 +1,10 @@
+{
+  "name": "warung-stk-world",
+  "version": "1.0.0",
+  "description": "2.5D Isometric Open World — Warung STK",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}

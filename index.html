@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Warung STK — Open World 2.5D Isometric</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="world-canvas" aria-label="Dunia Open World Isometrik Warung STK"></canvas>
+
+    <!-- TOP-LEFT HUD: Location & Stats -->
+    <header class="hud-top-left">
+      <div class="glass-card location-card">
+        <div class="brand-badge">STK</div>
+        <div class="location-info">
+          <strong id="hud-zone-name">Warung STK</strong>
+          <span id="hud-zone-sub">Pusat Tongkrongan &amp; Kuliner</span>
+        </div>
+      </div>
+
+      <div class="glass-card stats-card">
+        <div class="stat-money">
+          <span class="stat-label">Dompet</span>
+          <strong id="hud-money" class="tabular">Rp 100.000</strong>
+        </div>
+        <div class="stat-bars">
+          <div class="stat-row">
+            <span>Kenyang</span>
+            <div class="bar-track"><div id="bar-hunger" class="bar-fill bar-hunger" style="width: 74%"></div></div>
+            <span id="val-hunger" class="tabular stat-num">74%</span>
+          </div>
+          <div class="stat-row">
+            <span>Energi</span>
+            <div class="bar-track"><div id="bar-energy" class="bar-fill bar-energy" style="width: 84%"></div></div>
+            <span id="val-energy" class="tabular stat-num">84%</span>
+          </div>
+          <div class="stat-row">
+            <span>Senang</span>
+            <div class="bar-track"><div id="bar-mood" class="bar-fill bar-mood" style="width: 76%"></div></div>
+            <span id="val-mood" class="tabular stat-num">76%</span>
+          </div>
+        </div>
+        <div id="hud-buff-pill" class="buff-pill is-hidden"></div>
+      </div>
+    </header>
+
+    <!-- TOP-RIGHT HUD: Dynamic Time Cycle & Controls -->
+    <aside class="hud-top-right">
+      <div class="glass-card time-card">
+        <div class="time-top">
+          <div class="time-readout">
+            <span id="hud-clock" class="clock tabular">16:30</span>
+            <span id="hud-phase-label" class="phase-label">Senja Golden Hour</span>
+          </div>
+          <div class="time-icon-actions">
+            <button id="btn-weather-toggle" type="button" class="icon-btn weather-btn" title="Ganti Cuaca (Cerah/Mendung/Hujan)" aria-label="Ganti cuaca">☀️</button>
+            <button id="btn-time-toggle" type="button" class="icon-btn" title="Jeda Waktu" aria-label="Jeda atau lanjutkan waktu">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+            <button id="btn-sound-toggle" type="button" class="icon-btn is-muted" title="Nyalakan Suara" aria-label="Nyalakan atau matikan suara">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="time-presets" role="group" aria-label="Pilih waktu">
+          <button type="button" class="preset-btn" data-time-preset="8" data-phase="pagi">Pagi</button>
+          <button type="button" class="preset-btn" data-time-preset="12.5" data-phase="siang">Siang</button>
+          <button type="button" class="preset-btn is-active" data-time-preset="17.1" data-phase="sore">Sore</button>
+          <button type="button" class="preset-btn" data-time-preset="20.5" data-phase="malam">Malam</button>
+        </div>
+      </div>
+
+      <div class="zoom-stack">
+        <button id="btn-zoom-in" type="button" class="icon-btn glass-btn" title="Perbesar" aria-label="Perbesar kamera">+</button>
+        <button id="btn-zoom-out" type="button" class="icon-btn glass-btn" title="Perkecil" aria-label="Perkecil kamera">−</button>
+      </div>
+    </aside>
+
+    <!-- BOTTOM-LEFT HUD: Action Dock & Controls Hint -->
+    <nav class="hud-bottom-left" aria-label="Aksi cepat">
+      <div class="dock-row">
+        <button id="btn-open-bag" type="button" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l1-12Z"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>Tas</span>
+          <em id="bag-count" class="badge tabular is-empty">0</em>
+        </button>
+
+        <button id="btn-open-quests" type="button" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+          <span>Misi</span>
+          <em id="quest-count" class="badge tabular">3</em>
+        </button>
+
+        <button id="btn-home-warung" type="button" class="dock-btn dock-accent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
+          </svg>
+          <span id="btn-home-text">Ke Warung STK</span>
+        </button>
+
+        <button id="btn-go-psht" type="button" class="dock-btn dock-psht">
+          <span>⚔ Markas PSHT</span>
+        </button>
+
+        <button id="btn-go-mall" type="button" class="dock-btn dock-mall">
+          <span>🏬 Grand City</span>
+        </button>
+
+        <button id="btn-go-beach" type="button" class="dock-btn dock-beach">
+          <span>🏄 Pantai</span>
+        </button>
+
+        <button id="btn-go-padel" type="button" class="dock-btn dock-padel">
+          <span>🎾 Padel</span>
+        </button>
+
+        <button id="btn-go-futsal" type="button" class="dock-btn dock-futsal">
+          <span>⚽ Futsal 5v5</span>
+        </button>
+
+        <button id="btn-open-phone" type="button" class="dock-btn dock-phone" title="Buka HP Smartphone [Tab]">
+          <span>📱 HP</span>
+        </button>
+      </div>
+      <div class="controls-hint">
+        <kbd>WASD</kbd> / Klik Jalan · <kbd>E</kbd> Interaksi / Naik Motor·Mobil · <kbd>F</kbd> Turun · <kbd>Tab</kbd> HP · <kbd>I</kbd> Tas
+      </div>
+    </nav>
+
+    <!-- BOTTOM-RIGHT HUD: Isometric Neighborhood Minimap -->
+    <div class="hud-bottom-right">
+      <div class="glass-card minimap-card">
+        <canvas id="minimap-canvas" width="158" height="158"></canvas>
+        <div class="minimap-legend">
+          <span><i class="dot dot-stk"></i>Warung STK</span>
+          <span><i class="dot dot-npc"></i>Warga</span>
+          <span><i class="dot dot-coin"></i>Kupon</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VEHICLE DRIVING BANNER -->
+    <div id="vehicle-banner" class="sit-banner is-hidden">
+      <span id="vehicle-banner-text">Mengendarai Motor · WASD ngebut</span>
+      <button id="btn-exit-vehicle" type="button" class="btn-stand">Turun [F]</button>
+    </div>
+
+    <!-- ACTIVE GOFOOD DELIVERY BANNER -->
+    <div id="gofood-banner" class="sit-banner gofood-banner is-hidden">
+      <span id="gofood-banner-text">🛵 GoFood STK · Antar pesanan!</span>
+      <span id="gofood-banner-timer" class="act-timer tabular">01:30</span>
+      <button id="btn-cancel-gofood" type="button" class="btn-stand">Batal</button>
+    </div>
+
+    <!-- 8-BALL BILLIARD HUD -->
+    <div id="billiard-hud" class="fight-hud is-hidden">
+      <div class="padel-scoreboard">
+        <div class="padel-score-side">
+          <span>BOLA MASUK</span>
+          <strong id="bi-potted" class="tabular">0/5</strong>
+        </div>
+        <div class="padel-score-center">
+          <span>🎱 BILLIARD STK</span>
+          <button id="btn-billiard-exit" type="button" class="btn-fight-exit">Keluar</button>
+        </div>
+        <div class="padel-score-side padel-right">
+          <strong id="bi-shots" class="tabular">0</strong>
+          <span>TEMBAKAN</span>
+        </div>
+      </div>
+
+      <div id="billiard-result-actions" class="fight-result-actions is-hidden">
+        <button id="btn-billiard-rematch" type="button" class="btn-primary">🎱 Main Lagi</button>
+        <button id="btn-billiard-return" type="button" class="btn-secondary">Kembali ke Hall</button>
+      </div>
+
+      <div class="fight-controls-bar">
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn" data-bi-act="left">↺ Kiri [A]</button>
+          <button type="button" class="f-btn" data-bi-act="right">[D] Kanan ↻</button>
+        </div>
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn f-btn-atk" data-bi-act="shoot">🎱 Tembak [Spasi / Klik]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAG RACE HUD -->
+    <div id="race-hud" class="fight-hud is-hidden">
+      <div class="padel-scoreboard">
+        <div class="padel-score-side">
+          <span>KECEPATAN</span>
+          <strong id="ra-speed" class="tabular">0 km/j</strong>
+        </div>
+        <div class="padel-score-center">
+          <span>🏁 DRAG RACE</span>
+          <button id="btn-race-exit" type="button" class="btn-fight-exit">Keluar</button>
+        </div>
+        <div class="padel-score-side padel-right">
+          <strong id="ra-nitro-val" class="tabular">100%</strong>
+          <span>NITRO</span>
+        </div>
+      </div>
+
+      <div id="race-result-actions" class="fight-result-actions is-hidden">
+        <button id="btn-race-rematch" type="button" class="btn-primary">🏁 Balap Lagi</button>
+        <button id="btn-race-return" type="button" class="btn-secondary">Kembali ke Jalan</button>
+      </div>
+
+      <div class="fight-controls-bar">
+        <div class="f-ctrl-group">
+          <span class="race-tip">Tahan <kbd>D</kbd> / <kbd>Spasi</kbd> Gas · <kbd>L</kbd> / <kbd>Shift</kbd> Nitro</span>
+        </div>
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn f-btn-atk" data-ra-act="gas">🔥 GAS [Spasi]</button>
+          <button type="button" class="f-btn f-btn-special is-ready" data-ra-act="nitro">⚡ NITRO [L]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5v5 FUTSAL HUD -->
+    <div id="futsal-hud" class="fight-hud is-hidden">
+      <div class="padel-scoreboard futsal-scoreboard">
+        <div class="padel-score-side">
+          <span>TIM STK</span>
+          <strong id="fu-score-a" class="tabular">0</strong>
+        </div>
+        <div class="padel-score-center">
+          <span id="fu-clock" class="tabular" style="font-size:18px;color:#fde047;">01:00</span>
+          <button id="btn-futsal-exit" type="button" class="btn-fight-exit">Keluar</button>
+        </div>
+        <div class="padel-score-side padel-right">
+          <strong id="fu-score-b" class="tabular">0</strong>
+          <span>LAWAN</span>
+        </div>
+      </div>
+
+      <div id="futsal-result-actions" class="fight-result-actions is-hidden">
+        <button id="btn-futsal-rematch" type="button" class="btn-primary">⚽ Main Lagi 5v5</button>
+        <button id="btn-futsal-return" type="button" class="btn-secondary">Kembali ke Arena</button>
+      </div>
+
+      <div class="fight-controls-bar">
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn" data-fu-act="left">←</button>
+          <button type="button" class="f-btn" data-fu-act="up">↑</button>
+          <button type="button" class="f-btn" data-fu-act="down">↓</button>
+          <button type="button" class="f-btn" data-fu-act="right">→</button>
+        </div>
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn f-btn-atk" data-fu-act="shoot">Tendang [J / Spasi]</button>
+          <button type="button" class="f-btn" data-fu-act="pass">Oper [K]</button>
+          <button type="button" class="f-btn f-btn-special is-ready" data-fu-act="sprint">⚡ Sprint [L]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEHIND-THE-PLAYER PADEL TENNIS HUD -->
+    <div id="padel-hud" class="fight-hud is-hidden">
+      <div class="padel-scoreboard">
+        <div class="padel-score-side">
+          <span>KAMU</span>
+          <strong id="p-p1-score" class="tabular">0</strong>
+        </div>
+        <div class="padel-score-center">
+          <span>PADEL STK</span>
+          <button id="btn-padel-exit" type="button" class="btn-fight-exit">Keluar</button>
+        </div>
+        <div class="padel-score-side padel-right">
+          <strong id="p-ai-score" class="tabular">0</strong>
+          <span id="p-ai-name">RAFI</span>
+        </div>
+      </div>
+
+      <div id="padel-result-actions" class="fight-result-actions is-hidden">
+        <button id="btn-padel-rematch" type="button" class="btn-primary">🎾 Main Lagi</button>
+        <button id="btn-padel-return" type="button" class="btn-secondary">Kembali ke Lapangan</button>
+      </div>
+
+      <div class="fight-controls-bar">
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn" data-p-act="left">← [A]</button>
+          <button type="button" class="f-btn" data-p-act="right">[D] →</button>
+          <button type="button" class="f-btn" data-p-act="up">Maju [W]</button>
+          <button type="button" class="f-btn" data-p-act="down">Mundur [S]</button>
+        </div>
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn f-btn-atk" data-p-act="hit">Pukul [J / Spasi]</button>
+          <button type="button" class="f-btn" data-p-act="lob">Lob [K]</button>
+          <button type="button" class="f-btn f-btn-special is-ready" data-p-act="smash">💥 Smash [L]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEKKEN / NARUTO-STYLE PSHT FIGHTING HUD -->
+    <div id="fight-hud" class="fight-hud is-hidden">
+      <div class="fight-top-bar">
+        <div class="fighter-col fighter-left">
+          <div class="fighter-name-row">
+            <strong>Kamu</strong>
+            <span id="f-p1-hp-num" class="tabular">100</span>
+          </div>
+          <div class="f-hp-track"><div id="f-p1-hp" class="f-hp-fill f-hp-p1" style="width:100%"></div></div>
+          <div class="f-sp-track"><div id="f-p1-sp" class="f-sp-fill" style="width:45%"></div></div>
+        </div>
+
+        <div class="fight-center-clock">
+          <span id="f-timer" class="tabular">99</span>
+          <button id="btn-fight-exit" type="button" class="btn-fight-exit">Keluar</button>
+        </div>
+
+        <div class="fighter-col fighter-right">
+          <div class="fighter-name-row">
+            <span id="f-ai-hp-num" class="tabular">100</span>
+            <strong id="f-ai-name">Mas Joko — Pendekar PSHT</strong>
+          </div>
+          <div class="f-hp-track"><div id="f-ai-hp" class="f-hp-fill f-hp-ai" style="width:100%"></div></div>
+          <div class="f-sp-track"><div id="f-ai-sp" class="f-sp-fill f-sp-ai" style="width:45%"></div></div>
+        </div>
+      </div>
+
+      <div id="fight-result-actions" class="fight-result-actions is-hidden">
+        <button id="btn-fight-rematch" type="button" class="btn-primary">⚔ Tanding Lagi</button>
+        <button id="btn-fight-return" type="button" class="btn-secondary">Kembali ke Padepokan</button>
+      </div>
+
+      <div class="fight-controls-bar">
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn" data-f-act="left">← [A]</button>
+          <button type="button" class="f-btn" data-f-act="right">[D] →</button>
+          <button type="button" class="f-btn" data-f-act="jump">Lompat [W]</button>
+          <button type="button" class="f-btn" data-f-act="block">Tangkis [S]</button>
+        </div>
+        <div class="f-ctrl-group">
+          <button type="button" class="f-btn f-btn-atk" data-f-act="punch">Pukul [J]</button>
+          <button type="button" class="f-btn f-btn-atk" data-f-act="kick">Tendang [K]</button>
+          <button type="button" class="f-btn f-btn-special" id="btn-fight-special" data-f-act="special">✨ Jurus Terate [L]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SITTING BANNER -->
+    <div id="sit-banner" class="sit-banner is-hidden">
+      <span>Sedang duduk santai menikmati suasana Kampung STK</span>
+      <button id="btn-stand-up" type="button" class="btn-stand">Berdiri</button>
+    </div>
+
+    <!-- ACTIVE TIMED ACTIVITY PANEL -->
+    <section id="activity-banner" class="activity-banner is-hidden" aria-live="polite">
+      <div class="act-top">
+        <div class="act-info">
+          <strong id="act-title">Main PS — Unit 1</strong>
+          <span id="act-sub">Tanding bola seru di Pojok Rental PS Warung STK</span>
+        </div>
+        <div class="act-right">
+          <span id="act-timer" class="act-timer tabular">00:12</span>
+          <button id="btn-cancel-activity" type="button" class="btn-cancel-act">Berhenti</button>
+        </div>
+      </div>
+      <div class="act-track">
+        <div id="act-progress-fill" class="act-fill" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- RPG DIALOGUE BOX -->
+    <section id="dialogue-box" class="dialogue-box is-hidden" aria-live="polite">
+      <div class="dlg-header">
+        <div id="dlg-avatar" class="dlg-avatar">BD</div>
+        <div>
+          <h3 id="dlg-name">Bang Dimas</h3>
+          <span id="dlg-role">Owner Warung STK</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Tutup dialog">×</button>
+      </div>
+      <p id="dlg-text" class="dlg-text"></p>
+      <div id="dlg-choices" class="dlg-choices"></div>
+    </section>
+
+    <!-- MENU WARUNG STK MODAL -->
+    <div id="modal-menu" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+      <div class="modal-sheet modal-wide">
+        <div class="modal-head">
+          <div>
+            <span class="modal-eyebrow">KULINER KAMPUNG STK</span>
+            <h2 id="menu-modal-title">Daftar Menu Warung STK</h2>
+          </div>
+          <div class="modal-head-right">
+            <span class="wallet-chip tabular" id="menu-wallet">Rp 100.000</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Tutup menu">×</button>
+          </div>
+        </div>
+        <div class="menu-tabs" role="tablist">
+          <button type="button" class="tab-btn is-active" data-menu-cat="Semua">Semua</button>
+          <button type="button" class="tab-btn" data-menu-cat="Makanan Berat">Makanan Berat</button>
+          <button type="button" class="tab-btn" data-menu-cat="Camilan">Camilan</button>
+          <button type="button" class="tab-btn" data-menu-cat="Minuman">Minuman</button>
+        </div>
+        <div id="menu-grid" class="menu-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAS / INVENTORY MODAL -->
+    <div id="modal-bag" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="bag-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <span class="modal-eyebrow">BUNGKUSAN &amp; BEKAL</span>
+            <h2 id="bag-modal-title">Tas Makananmu</h2>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="Tutup tas">×</button>
+        </div>
+        <div id="bag-list" class="bag-list"></div>
+      </div>
+    </div>
+
+    <!-- QUEST TRACKER MODAL -->
+    <div id="modal-quests" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="quest-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <span class="modal-eyebrow">AKTIVITAS KAMPUNG STK</span>
+            <h2 id="quest-modal-title">Catatan Eksplorasi &amp; Misi</h2>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="Tutup misi">×</button>
+        </div>
+        <div id="quest-list" class="quest-list"></div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY BULLETIN BOARD MODAL -->
+    <div id="modal-bulletin" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="bulletin-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <span class="modal-eyebrow">RT 04 · JALAN KENANGAN</span>
+            <h2 id="bulletin-title">Papan Pengumuman Kampung STK</h2>
+          </div>
+          <button type="button" class="modal-close" data-close-modal aria-label="Tutup pengumuman">×</button>
+        </div>
+        <div class="bulletin-notes">
+          <article class="note-card note-orange">
+            <h4>Promo Hangat Warung STK</h4>
+            <p>Nasi Goreng STK &amp; Mie Nyemek siap menemani dari pagi sampai larut malam! Lesehan bebas pakai untuk semua warga.</p>
+          </article>
+          <article class="note-card note-blue">
+            <h4>Info Bengkel Mas Agus</h4>
+            <p>Tambal ban buka tiap hari di barat gang. Kalau lewat, Mas Agus sering nitip Kopi Susu Warkop STK.</p>
+          </article>
+          <article class="note-card note-amber">
+            <h4>Perburuan Kupon &amp; Koin (<span id="bulletin-coin-progress">0 / 4 ditemukan</span>)</h4>
+            <p>Ada 4 bintang berkilau tersembunyi di sekitar Taman Koi, Mushola Al-Ikhlas, Bengkel, dan Lapangan Kampung!</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAND CITY XXI CINEMA STUDIO CUTSCENE OVERLAY -->
+    <div id="cinema-overlay" class="cinema-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Grand City XXI Studio 1">
+      <div class="cinema-top-bar">
+        <div class="cinema-title">
+          <span class="cinema-badge">XXI</span>
+          <div>
+            <strong>Grand City XXI — Studio 1</strong>
+            <span>Sedang Menonton · Mood +45 &amp; Popcorn Caramel</span>
+          </div>
+        </div>
+        <button id="btn-cinema-exit" type="button" class="btn-cinema-exit">Keluar Studio [Esc]</button>
+      </div>
+
+      <div class="cinema-stage">
+        <!-- Acoustic side walls with warm XXI sconces & EXIT signs -->
+        <div class="cinema-wall cinema-wall-left" aria-hidden="true">
+          <div class="sconce"></div>
+          <div class="sconce"></div>
+          <div class="sconce"></div>
+          <div class="exit-sign">EXIT</div>
+        </div>
+        <div class="cinema-wall cinema-wall-right" aria-hidden="true">
+          <div class="sconce"></div>
+          <div class="sconce"></div>
+          <div class="sconce"></div>
+          <div class="exit-sign">EXIT</div>
+        </div>
+
+        <!-- Subtle projector light beam from ceiling -->
+        <div class="projector-beam" aria-hidden="true"></div>
+
+        <!-- Velvet stage valance & framed big screen -->
+        <div class="cinema-screen-wrap">
+          <div class="curtain-top" aria-hidden="true"></div>
+          <div class="curtain-side curtain-left" aria-hidden="true"></div>
+          <div class="curtain-side curtain-right" aria-hidden="true"></div>
+          <div class="cinema-screen-frame">
+            <iframe
+              id="cinema-iframe"
+              title="Grand City XXI Movie Screen"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div class="stage-ledge" aria-hidden="true">
+            <span class="ledge-led"></span>
+            <span class="ledge-led"></span>
+            <span class="ledge-led"></span>
+            <span class="ledge-led"></span>
+            <span class="ledge-led"></span>
+          </div>
+        </div>
+
+        <!-- Tiered stadium seating with lit aisle steps & viewers -->
+        <div class="cinema-seating-area" aria-hidden="true">
+          <div class="aisle aisle-left">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="aisle aisle-right">
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="cinema-seats">
+            <div class="seat-row seat-row-1">
+              <i></i><i></i><i class="viewer"></i><i></i><i></i><i></i><i></i><i class="viewer"></i><i></i><i></i>
+            </div>
+            <div class="seat-row seat-row-2">
+              <i></i><i class="viewer"></i><i></i><i></i><i class="viewer"></i><i></i><i></i><i></i><i class="viewer"></i><i></i>
+            </div>
+            <div class="seat-row seat-row-3">
+              <i></i><i></i><i></i><i class="viewer"></i><i></i><i class="viewer"></i><i></i><i class="viewer"></i><i></i><i></i>
+            </div>
+            <div class="seat-row seat-row-front">
+              <i></i><i></i><i class="viewer"></i><i></i><i class="viewer you"></i><i></i><i></i><i></i><i class="viewer"></i><i></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FUN WORLD ARCADE — PLAYABLE TETRIS OVERLAY -->
+    <div id="tetris-overlay" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Fun World Arcade Tetris">
+      <div class="tetris-cabinet">
+        <div class="modal-head">
+          <div>
+            <span class="modal-eyebrow">FUN WORLD · GRAND CITY MALL</span>
+            <h2>Arcade TETRIS</h2>
+          </div>
+          <button id="btn-tetris-exit" type="button" class="modal-close" aria-label="Keluar Tetris">×</button>
+        </div>
+
+        <div class="tetris-body">
+          <canvas id="tetris-canvas" width="240" height="480"></canvas>
+          <div class="tetris-side">
+            <div class="tetris-box">
+              <span>NEXT</span>
+              <canvas id="tetris-next" width="92" height="72"></canvas>
+            </div>
+            <div class="tetris-box">
+              <span>SKOR</span>
+              <strong id="t-score" class="tabular">0</strong>
+            </div>
+            <div class="tetris-box">
+              <span>HIGH</span>
+              <strong id="t-high" class="tabular">0</strong>
+            </div>
+            <div class="tetris-box-row">
+              <div class="tetris-box"><span>LVL</span><strong id="t-level" class="tabular">1</strong></div>
+              <div class="tetris-box"><span>LINE</span><strong id="t-lines" class="tabular">0</strong></div>
+            </div>
+            <button id="btn-tetris-restart" type="button" class="btn-primary">Main Lagi</button>
+          </div>
+        </div>
+
+        <div class="tetris-controls">
+          <button type="button" class="f-btn" data-t-act="left">←</button>
+          <button type="button" class="f-btn" data-t-act="rotate">↻ Putar</button>
+          <button type="button" class="f-btn" data-t-act="right">→</button>
+          <button type="button" class="f-btn" data-t-act="down">↓</button>
+          <button type="button" class="f-btn f-btn-atk" data-t-act="drop">Drop [Spasi]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARISTA STK MINI-GAME OVERLAY -->
+    <div id="barista-overlay" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Barista Warung STK">
+      <div class="modal-sheet barista-sheet">
+        <div class="modal-head">
+          <div>
+            <span class="modal-eyebrow">DI BELAKANG BAR · WARUNG STK</span>
+            <h2>Shift Barista Bang Dimas</h2>
+          </div>
+          <button id="btn-barista-exit" type="button" class="modal-close" aria-label="Tutup Barista">×</button>
+        </div>
+        <div class="barista-stats">
+          <div class="barista-stat"><span>WAKTU</span><strong id="ba-timer" class="tabular">30d</strong></div>
+          <div class="barista-stat"><span>PESANAN</span><strong id="ba-served" class="tabular">0</strong></div>
+          <div class="barista-stat"><span>TIP</span><strong id="ba-earned" class="tabular">Rp 0</strong></div>
+        </div>
+        <div class="barista-order-card">
+          <span id="ba-order-icon" class="barista-order-icon">☕</span>
+          <div>
+            <span class="barista-order-label">PESANAN PELANGGAN:</span>
+            <strong id="ba-order-name">Kopi Hitam Racik STK</strong>
+          </div>
+        </div>
+        <div id="barista-buttons" class="barista-grid"></div>
+      </div>
+    </div>
+
+    <!-- SMARTPHONE HP IN-GAME OVERLAY -->
+    <div id="phone-overlay" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Smartphone In-Game">
+      <div class="phone-frame">
+        <div class="phone-notch">
+          <span>STK-5G</span>
+          <span id="phone-clock" class="tabular">16:30</span>
+          <button id="btn-phone-close" type="button" class="phone-close" aria-label="Tutup HP">×</button>
+        </div>
+        <div class="phone-tabs">
+          <button type="button" class="phone-tab is-active" data-phone-tab="gps">📍 GPS</button>
+          <button type="button" class="phone-tab" data-phone-tab="profil">🥋 Profil</button>
+          <button type="button" class="phone-tab" data-phone-tab="outfit">👕 Outfit</button>
+          <button type="button" class="phone-tab" data-phone-tab="radio">📻 Radio</button>
+        </div>
+        <div id="phone-body" class="phone-body"></div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- WELCOME OVERLAY (Over Live Animated Warung STK World!) -->
+    <div id="welcome-overlay" class="welcome-overlay">
+      <div class="welcome-card">
+        <div class="welcome-tag">2.5D ISOMETRIC OPEN WORLD</div>
+        <h1>WARUNG STK</h1>
+        <p class="welcome-lead">
+          Jelajahi suasana hangat Kampung STK dari pagi cerah, senja golden hour, sampai malam penuh lampu bohlam. Ngobrol dengan warga, pesan kuliner andalan Bang Dimas, duduk di lesehan, dan elus kucing Oyen!
+        </p>
+        <div class="welcome-highlights">
+          <div><strong>Eksplorasi Bebas</strong><span>Warung, Pos Ronda, Mushola, Bengkel &amp; Taman Koi</span></div>
+          <div><strong>Waktu Dinamis</strong><span>Transisi Pagi–Siang–Sore–Malam &amp; pencahayaan hidup</span></div>
+          <div><strong>Kuliner &amp; Warga</strong><span>7 menu Warung STK, 8 karakter &amp; misi ringan</span></div>
+        </div>
+        <button id="btn-start-explore" type="button" class="btn-hero">
+          Mulai Jelajah Warung STK
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact visible YouTube Mini-Player (allows reliable browser autoplay!) -->
+    <div id="bg-music-dock" class="bg-music-dock is-hidden" aria-label="Pemutar Musik Lokasi">
+      <div class="bg-music-head">
+        <span id="bg-music-title">♪ Musik Warung STK</span>
+        <button id="btn-bg-music-close" type="button" class="bg-music-close" title="Matikan musik" aria-label="Matikan musik">×</button>
+      </div>
+      <iframe
+        id="bg-yt-audio"
+        title="Background Music Player"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+    <audio id="radio-stream-audio" preload="none"></audio>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
