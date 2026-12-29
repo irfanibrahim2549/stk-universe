@@ -26,7 +26,7 @@ export const TILE = {
 export const ZONES = [
   { id: 'katedral_hky', name: 'Gereja Katedral HKY Surabaya', subtitle: 'Hati Kudus Yesus · Jl. Polisi Istimewa', x1: 61.5, y1: 45.5, x2: 71.5, y2: 55.5, color: '#eab308' },
   { id: 'tugu_pahlawan', name: 'Tugu Pahlawan Surabaya', subtitle: 'Monumen Ikonik & Taman Sejarah', x1: 61.5, y1: 9.5, x2: 71.0, y2: 19.0, color: '#ef4444' },
-  { id: 'taman_bungkul', name: 'Taman Bungkul Surabaya', subtitle: 'Air Mancur, Kuliner & Panggung Akustik', x1: 24.0, y1: 27.0, x2: 32.0, y2: 36.0, color: '#22c55e' },
+  { id: 'warung_stk_kenjeran', name: 'Warkop STK Cabang Kenjeran', subtitle: 'Jl. Kenjeran No. 329 Surabaya · Kopi, Mie Ayam, Penyetan & Playbox', x1: 35.5, y1: 41.0, x2: 47.0, y2: 53.0, color: '#facc15' },
   { id: 'gofood_hq', name: 'Basecamp Ojol / GoFood STK', subtitle: 'Antar Orderan Makanan & Dapat Uang!', x1: 60.5, y1: 37.5, x2: 69.0, y2: 46.5, color: '#16a34a' },
   { id: 'billiard_stk', name: 'Billiard Hall STK', subtitle: 'Meja Biliar 8-Ball · Seru Bareng Teman!', x1: 36.5, y1: 12.0, x2: 45.0, y2: 19.0, color: '#0f766e' },
   { id: 'futsal_stk', name: 'Arena Futsal STK', subtitle: 'Lapangan Rumput Sintetis · Match 5 vs 5!', x1: 4.5, y1: 42.0, x2: 13.5, y2: 52.5, color: '#22c55e' },
@@ -36,7 +36,7 @@ export const ZONES = [
   { id: 'spbu_pertamina', name: 'SPBU Pertamina Ngagel', subtitle: '54.601.100 · Jl. Raya Ngagel (Pertalite/Pertamax)', x1: 13.5, y1: 42.0, x2: 25.5, y2: 52.0, color: '#dc2626' },
   { id: 'spbu_shell', name: 'SPBU Shell Diponegoro', subtitle: 'Jl. Diponegoro · Shell Super / V-Power', x1: 4.5, y1: 25.0, x2: 13.0, y2: 34.5, color: '#facc15' },
   { id: 'spbu_bp', name: 'SPBU BP-AKR Gubeng Raya', subtitle: 'Jl. Raya Gubeng · BP 92 / BP Ultimate', x1: 49.0, y1: 11.0, x2: 60.0, y2: 20.0, color: '#16a34a' },
-  { id: 'grand_city', name: 'Grand City Mall Surabaya', subtitle: 'Mall Besar · Bioskop XXI, Food Loft, Ice Skating & Arcade', x1: 35.5, y1: 41.0, x2: 47.0, y2: 53.0, color: '#38bdf8' },
+  { id: 'grand_city', name: 'Grand City Mall Surabaya', subtitle: 'Mall Besar · Bioskop XXI, Food Loft, Ice Skating & Arcade', x1: 15.0, y1: 24.0, x2: 32.0, y2: 37.0, color: '#38bdf8' },
   { id: 'markas_psht', name: 'Markas / Padepokan PSHT', subtitle: 'Persaudaraan Setia Hati Terate · Arena Fight!', x1: 35.5, y1: 25, x2: 47.5, y2: 36.5, color: '#f8fafc' },
   { id: 'bengkel', name: 'Bengkel Mas Agus', subtitle: 'Tambal Ban & Servis Cepat', x1: 3.5, y1: 12.5, x2: 11.5, y2: 19.2, color: '#3b82f6' },
   { id: 'pos_ronda', name: 'Pos Ronda RT 04', subtitle: 'Keamanan & Info Warga', x1: 12, y1: 5.5, x2: 17.8, y2: 11.5, color: '#eab308' },
@@ -44,8 +44,6 @@ export const ZONES = [
   { id: 'taman', name: 'Taman Gang & Kolam Koi', subtitle: 'Santai Sore & Akustikan', x1: 23.5, y1: 11.8, x2: 32.5, y2: 19.2, color: '#22c55e' },
   { id: 'parkir_timur', name: 'Bundaran & Parkir Timur', subtitle: 'Koridor Jl. Raya Gubeng', x1: 36, y1: 11, x2: 47, y2: 19.5, color: '#38bdf8' },
   { id: 'jalan', name: 'Jalan Kenangan / Raya Ngagel', subtitle: 'Jalur Utama Surabaya — Motoran & Mobilan', x1: 0, y1: 19, x2: 64, y2: 24, color: '#64748b' },
-  { id: 'lapangan', name: 'Lapangan Kampung', subtitle: 'Bulutangkis & Nongkrong', x1: 14, y1: 24.5, x2: 23.5, y2: 31.5, color: '#ef4444' },
-  { id: 'gerobak_selatan', name: 'Pojok Jajan Selatan', subtitle: 'Martabak & Es Kelapa', x1: 24, y1: 24, x2: 31.5, y2: 31, color: '#f59e0b' },
   { id: 'gang_warga', name: 'Boulevard Surabaya STK', subtitle: 'Open World 76×76 · Kota, Mall, SPBU & Pantai!', x1: 0, y1: 0, x2: 76, y2: 76, color: '#84cc16' },
 ];
 
@@ -130,10 +128,8 @@ export function buildWorldData() {
       // Pos Ronda courtyard
       if (x >= 14 && x <= 16 && y >= 7 && y <= 9) t = TILE.PATIO;
 
-      // Badminton court & South Martabak plaza
-      if (x >= 14 && x <= 21 && y >= 25 && y <= 29) t = TILE.COURT;
-      if ((x === 17 || x === 18) && y === 24) t = TILE.PAVING;
-      if (x >= 24 && x <= 28 && y >= 24 && y <= 26) t = TILE.PAVING;
+      // === GRAND CITY MALL SURABAYA PLAZA (relocated to former Court + Taman Bungkul: x=16..31, y=25..36) ===
+      if (x >= 16 && x <= 31 && y >= 25 && y <= 36) t = TILE.PATIO;
 
       // East Parking & Gathering Plaza
       if (x >= 37 && x <= 45 && y >= 13 && y <= 18) t = TILE.PAVING;
@@ -154,8 +150,8 @@ export function buildWorldData() {
       // 3. SPBU BP-AKR Gubeng Raya (Jl. Raya Gubeng: x=50..58, y=11..19)
       if (x >= 50 && x <= 58 && y >= 11 && y <= 19) t = TILE.SPBU_FLOOR;
 
-      // === GRAND CITY MALL SURABAYA PLAZA (x=36..46, y=42..52) ===
-      if (x >= 36 && x <= 46 && y >= 42 && y <= 52) t = TILE.PATIO;
+      // === WARKOP STK CABANG KENJERAN (Jl. Kenjeran No. 329 — former Grand City plot: x=36..46, y=42..52) ===
+      if (x >= 36 && x <= 46 && y >= 42 && y <= 52) t = TILE.PAVING;
 
       // === PADEL CLUB STK: Blue Glass-Walled Court (x=51..57, y=25..34) ===
       if (x >= 50 && x <= 58 && y >= 24 && y <= 35) t = TILE.PATIO;
@@ -164,10 +160,6 @@ export function buildWorldData() {
       // === ARENA FUTSAL STK: Synthetic Green 5v5 Court (x=6..12, y=43..51) ===
       if (x >= 5 && x <= 13 && y >= 42 && y <= 52) t = TILE.PATIO;
       if (x >= 6 && x <= 12 && y >= 43 && y <= 51) t = TILE.FUTSAL;
-
-      // === TAMAN BUNGKUL SURABAYA (x=24..31, y=28..35) ===
-      if (x >= 24 && x <= 31 && y >= 28 && y <= 35) t = TILE.PAVING;
-      if (x >= 27 && x <= 28 && y >= 31 && y <= 32) t = TILE.WATER;
 
       // === TUGU PAHLAWAN SURABAYA (x=62..70, y=10..18, center 66.5, 14.5 — strictly off all roads!) ===
       if (x >= 62 && x <= 70 && y >= 10 && y <= 18) t = TILE.PATIO;
@@ -226,15 +218,30 @@ export function buildWorldData() {
       id: 'grand_city_mall',
       type: 'grand_city',
       name: 'GRAND CITY MALL',
-      x: 36.8,
-      y: 42.6,
-      w: 8.6,
+      x: 19.0,
+      y: 26.2,
+      w: 9.2,
       h: 4.8,
       zHeight: 102,
       wallColor: '#e2e8f0',
       sideColor: '#cbd5e1',
       roofColor: '#0284c7',
       roofLight: '#38bdf8',
+      collidable: true,
+    },
+    {
+      id: 'warung_stk_kenjeran',
+      type: 'warung_stk_kenjeran',
+      name: 'WARKOP STK KENJERAN',
+      x: 36.4,
+      y: 42.4,
+      w: 9.8,
+      h: 4.4,
+      zHeight: 74,
+      wallColor: '#facc15',
+      sideColor: '#eab308',
+      roofColor: '#94a3b8',
+      roofLight: '#cbd5e1',
       collidable: true,
     },
     {
@@ -513,7 +520,6 @@ export function buildWorldData() {
     // === NEW SURABAYA LANDMARKS & MINI-GAME SPOTS ===
     { id: 'door_katedral', type: 'door_mat', x: 66.5, y: 52.6, radius: 0.45, collidable: false, interactable: true, label: 'Masuk Gereja Katedral HKY', action: 'enter_interior', targetInterior: 'katedral_hky', color: '#facc15' },
     { id: 'tugu_pahlawan_monument', type: 'tugu_pahlawan', x: 66.5, y: 14.5, radius: 1.35, collidable: true, interactable: true, label: 'Foto di Tugu Pahlawan (+Rp 10.000)', action: 'visit_tugu' },
-    { id: 'bungkul_fountain', type: 'fountain', x: 27.9, y: 31.8, radius: 0.85, collidable: true, interactable: true, label: 'Santai Taman Bungkul (+Mood)', action: 'visit_bungkul' },
     { id: 'gofood_station', type: 'gofood_spot', x: 64.0, y: 41.5, radius: 0.5, collidable: false, interactable: true, label: 'Mulai Orderan GoFood STK! (+Rp 28.000)', action: 'start_gofood' },
     { id: 'billiard_table_spot', type: 'billiard_iso', x: 40.8, y: 15.6, radius: 0.55, collidable: true, interactable: true, label: 'Main Biliar 8-Ball! (+Rp 25.000)', action: 'start_billiard' },
     { id: 'drag_race_spot', type: 'race_spot', x: 22.0, y: 55.0, radius: 0.45, collidable: false, interactable: true, label: '🏁 Drag Race Boulevard! (+Rp 30.000)', action: 'start_race' },
@@ -530,8 +536,20 @@ export function buildWorldData() {
     { id: 'lamp_padel_1', type: 'streetlamp', x: 50.6, y: 25.0, radius: 0.22, collidable: true, light: { radius: 240, color: '#7dd3fc' } },
     { id: 'lamp_padel_2', type: 'streetlamp', x: 57.6, y: 33.4, radius: 0.22, collidable: true, light: { radius: 240, color: '#7dd3fc' } },
 
-    // === GRAND CITY MALL ENTRANCE PORTAL ===
-    { id: 'door_grand_city', type: 'door_mat', x: 41.1, y: 48.2, radius: 0.45, collidable: false, interactable: true, label: 'Masuk Grand City Mall (XXI, Belanja, Skating)', action: 'enter_interior', targetInterior: 'grand_city', color: '#38bdf8' },
+    // === GRAND CITY MALL ENTRANCE PORTAL (relocated to x=23.6, y=31.8) ===
+    { id: 'door_grand_city', type: 'door_mat', x: 23.6, y: 31.8, radius: 0.45, collidable: false, interactable: true, label: 'Masuk Grand City Mall (XXI, Belanja, Skating)', action: 'enter_interior', targetInterior: 'grand_city', color: '#38bdf8' },
+
+    // === WARKOP STK CABANG KENJERAN (Jl. Kenjeran No. 329 Surabaya) ===
+    { id: 'door_warung_stk_kenjeran', type: 'door_mat', x: 41.0, y: 47.6, radius: 0.45, collidable: false, interactable: true, label: 'Masuk Warkop STK Kenjeran (Mie Ayam, Penyetan & Playbox)', action: 'enter_interior', targetInterior: 'warung_stk_kenjeran', color: '#facc15' },
+    { id: 'stk_kenjeran_counter', type: 'etalase', x: 44.6, y: 47.5, radius: 0.45, collidable: false, interactable: true, label: 'Pesan Menu Warkop STK Kenjeran', action: 'open_menu' },
+    { id: 'barista_spot_kenjeran', type: 'barista_spot', x: 43.1, y: 47.7, radius: 0.35, collidable: false, interactable: true, label: 'Bantu Barista STK Kenjeran (30d)', action: 'start_barista' },
+    { id: 'table_kenjeran_1', type: 'warung_table', x: 40.4, y: 49.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk di Teras STK Kenjeran', action: 'sit', seatOffset: { x: 0, y: 0.75 } },
+    { id: 'table_kenjeran_2', type: 'warung_table', x: 43.4, y: 49.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk di Meja Depan STK Kenjeran', action: 'sit', seatOffset: { x: 0, y: 0.75 } },
+    { id: 'scooter_kenj_1', type: 'scooter', x: 37.3, y: 48.2, color: '#18181b', facing: 1, radius: 0.4, collidable: true },
+    { id: 'scooter_kenj_2', type: 'scooter', x: 37.3, y: 49.6, color: '#dc2626', facing: 1, radius: 0.4, collidable: true },
+    { id: 'scooter_kenj_3', type: 'scooter', x: 38.6, y: 50.8, color: '#0284c7', facing: 1, radius: 0.4, collidable: true },
+    { id: 'lamp_kenjeran_1', type: 'streetlamp', x: 36.4, y: 51.6, radius: 0.22, collidable: true, light: { radius: 260, color: '#fde047' } },
+    { id: 'lamp_kenjeran_2', type: 'streetlamp', x: 45.6, y: 51.6, radius: 0.22, collidable: true, light: { radius: 260, color: '#fde047' } },
 
     // === 3 INTERACTIVE FUEL PUMP STATIONS ===
     { id: 'pump_pertamina', type: 'fuel_pump', brand: 'pertamina', color: '#dc2626', x: 19.1, y: 45.2, radius: 0.4, collidable: false, interactable: true, label: 'Isi Bensin Pertamina Ngagel', action: 'refuel', fuelName: 'Pertamax (Pertamina)', price: 15000 },
@@ -560,10 +578,9 @@ export function buildWorldData() {
     { id: 'compressor', type: 'compressor', x: 5.6, y: 16.8, radius: 0.35, collidable: true },
 
     // Gerobak Martabak & Taman Benches
-    { id: 'gerobak_martabak', type: 'gerobak', x: 25.8, y: 24.8, radius: 0.65, collidable: true, interactable: true, label: 'Intip Gerobak Martabak', action: 'gerobak' },
+    { id: 'gerobak_martabak', type: 'gerobak', x: 30.2, y: 25.4, radius: 0.65, collidable: true, interactable: true, label: 'Intip Gerobak Martabak', action: 'gerobak' },
     { id: 'bench_taman_1', type: 'park_bench', x: 26.5, y: 17.5, radius: 0.38, collidable: true, interactable: true, label: 'Duduk Santai di Taman', action: 'sit', seatOffset: { x: 0, y: 0.72 } },
     { id: 'bench_taman_2', type: 'park_bench', x: 28.5, y: 13.3, radius: 0.38, collidable: true, interactable: true, label: 'Duduk Tepi Kolam Koi', action: 'sit', seatOffset: { x: 0, y: 0.72 } },
-    { id: 'badminton_net', type: 'badminton_net', x: 17.5, y: 27.0, radius: 0.3, collidable: false },
 
     // Streetlamps across 64x64 world
     { id: 'lamp_1', type: 'streetlamp', x: 7.5, y: 19.1, radius: 0.22, collidable: true, light: { radius: 220, color: '#ffb84d' } },
@@ -598,7 +615,7 @@ export function buildWorldData() {
 
     // Collectible Kupon / Koin
     { id: 'coin_taman', type: 'collectible', x: 30.4, y: 13.6, radius: 0.3, collidable: false, interactable: true, label: 'Ambil Kupon STK', action: 'collect', reward: 12000, trivia: 'Kupon promo Warkop STK!' },
-    { id: 'coin_lapangan', type: 'collectible', x: 20.8, y: 28.8, radius: 0.3, collidable: false, interactable: true, label: 'Ambil Koin Terjatuh', action: 'collect', reward: 10000, trivia: 'Koin kembalian jajan lapangan!' },
+    { id: 'coin_lapangan', type: 'collectible', x: 17.2, y: 34.4, radius: 0.3, collidable: false, interactable: true, label: 'Ambil Koin Terjatuh', action: 'collect', reward: 10000, trivia: 'Koin kembalian ditemukan di plaza Grand City Mall!' },
     { id: 'coin_mushola', type: 'collectible', x: 61.2, y: 6.2, radius: 0.3, collidable: false, interactable: true, label: 'Ambil Voucher Hangat', action: 'collect', reward: 15000, trivia: 'Voucher berkah ditemukan dekat Masjid Nasional Al-Akbar Surabaya!' },
     { id: 'coin_psht', type: 'collectible', x: 44.2, y: 34.4, radius: 0.3, collidable: false, interactable: true, label: 'Ambil Bonus Latihan PSHT', action: 'collect', reward: 20000, trivia: 'Hadiah semangat latihan di Padepokan PSHT!' },
   ];
@@ -610,7 +627,7 @@ export function buildWorldData() {
     [37.2, 24.8, 'mango'], [44.2, 24.8, 'mango'], [45.8, 35.8, 'banana'],
     [11, 58, 'mango'], [24, 58, 'banana'], [39, 58, 'mango'], [54, 58, 'banana'],
     [62, 34, 'banana'],
-    [7, 45, 'mango'], [9, 50, 'banana'], [42, 46, 'mango'], [53, 35, 'banana'],
+    [7, 45, 'mango'], [9, 50, 'banana'], [36.2, 47.2, 'banana'], [53, 35, 'banana'],
     [16, 57.6, 'banana'], [22, 57.6, 'banana'], [38, 57.6, 'banana'], [46, 57.6, 'banana'],
     [12, 57.8, 'banana'], [31, 57.6, 'banana'], [52, 57.8, 'banana'], [58, 57.6, 'banana'], [64, 58.0, 'banana'],
   ];
@@ -636,7 +653,10 @@ export function buildWorldData() {
     { x: 19.1, y: 45.0, radius: 300, color: '#fca5a5', intensity: 1.1 },
     { x: 8.9, y: 27.8, radius: 300, color: '#fef08a', intensity: 1.15 },
     { x: 54.3, y: 14.0, radius: 300, color: '#86efac', intensity: 1.1 },
-    { x: 41.1, y: 48.4, radius: 320, color: '#7dd3fc', intensity: 1.2 },
+    { x: 23.6, y: 32.0, radius: 340, color: '#7dd3fc', intensity: 1.2 },
+    // === BRIGHT NIGHT ILLUMINATION: WARKOP STK CABANG KENJERAN ===
+    { x: 40.8, y: 47.2, radius: 320, color: '#fef08a', intensity: 1.3 },
+    { x: 44.2, y: 47.2, radius: 280, color: '#fbbf24', intensity: 1.2 },
     // === BRIGHT NIGHT ILLUMINATION: MASJID NASIONAL AL-AKBAR SURABAYA ===
     { x: 56.8, y: 4.5, radius: 420, color: '#2dd4bf', intensity: 1.45 },
     { x: 56.8, y: 7.2, radius: 380, color: '#fef08a', intensity: 1.35 },

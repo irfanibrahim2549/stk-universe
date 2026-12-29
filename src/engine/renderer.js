@@ -931,6 +931,10 @@ export class IsoRenderer {
       this.drawWarungSTK(ctx, b, time, lighting);
       return;
     }
+    if (b.type === 'warung_stk_kenjeran') {
+      this.drawWarungSTKKenjeran(ctx, b, time, lighting);
+      return;
+    }
     if (b.type === 'psht_hq') {
       this.drawPshtHQ(ctx, b, time, lighting);
       return;
@@ -1249,6 +1253,203 @@ export class IsoRenderer {
     ctx.font = '700 7.2px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText('Jl. Sidosermo Airdas No. A 27 Surabaya • 24 JAM', 0, 12.5);
     ctx.restore();
+  }
+
+  // Authentic 2.5D Isometric Warkop "STK" Cabang Kenjeran (Jl. Kenjeran No. 329 Surabaya)
+  // Entry-level friendly: zero ctx.shadowBlur!
+  drawWarungSTKKenjeran(ctx, b, time, lighting) {
+    const { x, y, w, h, zHeight } = b;
+
+    // 1. Back & side perimeter walls (Iconic STK tricolor: Red bottom dado, Black stripe, Yellow upper wall)
+    this.drawIsoBox(ctx, x, y, w, 0.35, 0, 18, {
+      left: '#dc2626', right: '#b91c1c', top: '#18181b', outline: 'rgba(0,0,0,0.2)',
+    });
+    this.drawIsoBox(ctx, x, y, w, 0.35, 18, 8, {
+      left: '#18181b', right: '#09090b', top: '#27272a', outline: 'rgba(0,0,0,0.2)',
+    });
+    this.drawIsoBox(ctx, x, y, w, 0.35, 26, zHeight - 26, {
+      left: '#facc15', right: '#eab308', top: '#fde047', outline: 'rgba(24,24,27,0.2)',
+    });
+
+    // Left boundary wall along motor parking lane (x side)
+    this.drawIsoBox(ctx, x, y, 0.32, h, 0, 18, {
+      left: '#dc2626', right: '#b91c1c', top: '#18181b', outline: 'rgba(0,0,0,0.2)',
+    });
+    this.drawIsoBox(ctx, x, y, 0.32, h, 18, 8, {
+      left: '#18181b', right: '#09090b', top: '#27272a', outline: 'rgba(0,0,0,0.2)',
+    });
+    this.drawIsoBox(ctx, x, y, 0.32, h, 26, zHeight - 26, {
+      left: '#facc15', right: '#eab308', top: '#fde047', outline: 'rgba(24,24,27,0.2)',
+    });
+
+    // Right wall (behind right-front kasir/bar, matching real Photo 4!)
+    this.drawIsoBox(ctx, x + w - 0.35, y, 0.35, h, 0, 18, {
+      left: '#dc2626', right: '#b91c1c', top: '#18181b', outline: 'rgba(0,0,0,0.2)',
+    });
+    this.drawIsoBox(ctx, x + w - 0.35, y, 0.35, h, 18, 8, {
+      left: '#18181b', right: '#09090b', top: '#27272a', outline: 'rgba(0,0,0,0.2)',
+    });
+    this.drawIsoBox(ctx, x + w - 0.35, y, 0.35, h, 26, zHeight - 26, {
+      left: '#facc15', right: '#eab308', top: '#fde047', outline: 'rgba(24,24,27,0.2)',
+    });
+
+    // 2. Deep shaded open-air hall interior (center-left to center-right)
+    const hallTL = worldToIso(x + 0.35, y + h, zHeight - 14);
+    const hallTR = worldToIso(x + w - 0.35, y + h, zHeight - 14);
+    const hallBR = worldToIso(x + w - 0.35, y + h, 0);
+    const hallBL = worldToIso(x + 0.35, y + h, 0);
+    ctx.beginPath();
+    ctx.moveTo(hallTL.x, hallTL.y);
+    ctx.lineTo(hallTR.x, hallTR.y);
+    ctx.lineTo(hallBR.x, hallBR.y);
+    ctx.lineTo(hallBL.x, hallBL.y);
+    ctx.closePath();
+    ctx.fillStyle = lighting.isNightish ? 'rgba(30, 24, 16, 0.78)' : 'rgba(24, 24, 27, 0.56)';
+    ctx.fill();
+
+    // Visible mini rows of yellow-top / red-frame warkop tables inside the open hall
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 2; col++) {
+        const tx = x + 3.2 + col * 1.9;
+        const ty = y + 1.8 + row * 1.35;
+        this.drawIsoBox(ctx, tx, ty, 1.35, 0.6, 0, 12, {
+          left: '#dc2626', right: '#b91c1c', top: '#facc15', outline: 'rgba(0,0,0,0.22)',
+        });
+      }
+    }
+
+    // 3. Right-Front Warung STK Counter / Bar (just like Photo 4!)
+    this.drawIsoBox(ctx, x + w - 2.6, y + h - 1.2, 2.2, 1.1, 0, 20, {
+      left: '#dc2626', right: '#b91c1c', top: '#facc15', outline: 'rgba(0,0,0,0.3)',
+    });
+    // Hanging kopi sachets above right counter
+    const sL = worldToIso(x + w - 2.4, y + h - 0.1, 46);
+    const sR = worldToIso(x + w - 0.6, y + h - 0.1, 46);
+    const sachetColors = ['#dc2626', '#facc15', '#16a34a', '#2563eb', '#f97316'];
+    for (let i = 0; i < 5; i++) {
+      const f = (i + 0.5) / 5;
+      const sx = sL.x + (sR.x - sL.x) * f;
+      const sy = sL.y + (sR.y - sL.y) * f;
+      ctx.fillStyle = sachetColors[i];
+      ctx.fillRect(sx - 2, sy, 4, 8);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(sx - 1.5, sy + 9, 3, 5);
+    }
+
+    // 4. Yellow Steel Support Pillars across the open front (matching Photo 2, 3, 4!)
+    const pillarXs = [x + 0.35, x + 3.2, x + 6.4, x + w - 0.35];
+    for (const px of pillarXs) {
+      const pBot = worldToIso(px, y + h, 0);
+      const pTop = worldToIso(px, y + h, zHeight - 10);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pBot.x, pBot.y);
+      ctx.lineTo(pTop.x, pTop.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pBot.x, pBot.y);
+      ctx.lineTo(pBot.x, pBot.y - 10);
+      ctx.stroke();
+    }
+
+    // Two grey stone hand-washing basins (wastafel) in front of center pillars (matching Photo 4!)
+    for (const wx of [x + 3.2, x + 6.4]) {
+      const wp = worldToIso(wx, y + h + 0.25, 0);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(wp.x - 3, wp.y - 14, 6, 14);
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.ellipse(wp.x, wp.y - 14, 6.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Wide Corrugated Galvalume / Zinc Roof (matching Photos 2 & 3)
+    this.drawIsoBox(ctx, x - 0.15, y - 0.1, w + 0.3, h + 0.45, zHeight - 6, 9, {
+      left: '#94a3b8',
+      right: '#64748b',
+      top: '#cbd5e1',
+      outline: 'rgba(15,23,42,0.28)',
+    });
+    // Corrugated roof ribs
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 10; i++) {
+      const rx = x + (w * i) / 11;
+      const r1 = worldToIso(rx, y, zHeight + 3);
+      const r2 = worldToIso(rx, y + h + 0.25, zHeight + 3);
+      ctx.beginPath();
+      ctx.moveTo(r1.x, r1.y);
+      ctx.lineTo(r2.x, r2.y);
+      ctx.stroke();
+    }
+
+    // 6. Iconic Full-Width Cream-Yellow Fascia Banner: "STK" (Sedulur Tunggal Kopi) · Jl. Kenjeran No. 329 Surabaya
+    const banL = worldToIso(x - 0.1, y + h + 0.35, zHeight - 16);
+    const banR = worldToIso(x + w + 0.1, y + h + 0.35, zHeight - 16);
+    const dx = banR.x - banL.x;
+    const dy = banR.y - banL.y;
+    const banLen = Math.hypot(dx, dy);
+    const banAngle = Math.atan2(dy, dx);
+
+    ctx.save();
+    ctx.translate((banL.x + banR.x) * 0.5, (banL.y + banR.y) * 0.5);
+    ctx.rotate(banAngle);
+
+    // Cream-yellow main fascia board
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(-banLen * 0.5, -18, banLen, 20);
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(-banLen * 0.5, -18, banLen, 20);
+
+    // Black divider stripe + Red address stripe (matching Photo 4!)
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(-banLen * 0.5, 1, banLen, 3);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-banLen * 0.5, 4, banLen, 8);
+
+    // Small circular STK logo on left
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.arc(-banLen * 0.38, -8, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fef3c7';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Bold title text
+    ctx.fillStyle = '#18181b';
+    ctx.font = '900 11px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('"STK" (Sedulur Tunggal Kopi)', 6, -8);
+
+    // White address text on red bar
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 6.5px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Jl. Kenjeran No. 329 Surabaya', 0, 8);
+    ctx.restore();
+
+    // 7. Bright white LED strip bulbs under the roof front (lightweight circles, no shadowBlur!)
+    const bulbCount = 7;
+    for (let i = 0; i < bulbCount; i++) {
+      const f = (i + 0.5) / bulbCount;
+      const bx = banL.x + dx * f;
+      const by = banL.y + dy * f + 14;
+      if (lighting.lampStrength > 0.15) {
+        ctx.fillStyle = `rgba(254, 249, 195, ${(0.32 * lighting.lampStrength).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = lighting.lampStrength > 0.15 ? '#ffffff' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   drawBengkel(ctx, b, time, lighting) {
@@ -3385,6 +3586,81 @@ export class IsoRenderer {
         ctx.arc(pos.x - 12, pos.y + 4, 6, 0, Math.PI * 2);
         ctx.arc(pos.x + 12, pos.y + 4, 6, 0, Math.PI * 2);
         ctx.fill();
+        break;
+      }
+
+      case 'stand_mie_ayam': {
+        // Bakul Mie Ayam Cart (Yellow-Wood & Glass Showcase + Steaming Dandang)
+        this.drawIsoBox(ctx, p.x - 0.85, p.y - 0.42, 1.7, 0.84, 0, 22, {
+          left: '#eab308', right: '#ca8a04', top: '#fef08a', outline: 'rgba(113,63,18,0.45)',
+        });
+        // Glass noodle display cabinet on left side
+        this.drawIsoBox(ctx, p.x - 0.78, p.y - 0.34, 0.92, 0.64, 22, 18, {
+          left: 'rgba(254, 249, 195, 0.82)',
+          right: 'rgba(254, 240, 138, 0.7)',
+          top: '#15803d',
+          outline: 'rgba(20,83,45,0.55)',
+        });
+        // Silver boiling soup pot (dandang kuah) on right side
+        const potP = worldToIso(p.x + 0.45, p.y, 26);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(potP.x, potP.y, 10, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // Crisp "MIE AYAM" sign header
+        const signP = worldToIso(p.x - 0.25, p.y, 44);
+        ctx.fillStyle = '#15803d';
+        this.roundRect(ctx, signP.x - 28, signP.y - 10, 56, 15, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '800 8px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MIE AYAM', signP.x, signP.y - 2.5);
+        break;
+      }
+
+      case 'stand_penyetan': {
+        // Warung Penyetan Stall (Red-Orange Banner + Food Showcase + Big Cobek Sambal!)
+        this.drawIsoBox(ctx, p.x - 0.9, p.y - 0.44, 1.8, 0.88, 0, 22, {
+          left: '#dc2626', right: '#b91c1c', top: '#fed7aa', outline: 'rgba(127,29,29,0.45)',
+        });
+        // Glass lauk showcase (ayam, lele, tempe, tahu)
+        this.drawIsoBox(ctx, p.x - 0.82, p.y - 0.34, 0.98, 0.64, 22, 16, {
+          left: 'rgba(255, 237, 213, 0.82)',
+          right: 'rgba(254, 215, 170, 0.72)',
+          top: '#ea580c',
+          outline: 'rgba(154,52,18,0.5)',
+        });
+        // Big stone cobek with red sambal on right counter!
+        const cobekP = worldToIso(p.x + 0.48, p.y + 0.04, 24);
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.ellipse(cobekP.x, cobekP.y, 9.5, 5.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.ellipse(cobekP.x, cobekP.y - 0.8, 6.2, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Crisp "PENYETAN" sign header
+        const signP = worldToIso(p.x - 0.2, p.y, 44);
+        ctx.fillStyle = '#dc2626';
+        this.roundRect(ctx, signP.x - 30, signP.y - 10, 60, 15, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 8px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('PENYETAN', signP.x, signP.y - 2.5);
         break;
       }
 

@@ -113,6 +113,77 @@ export const WARUNG_MENU = [
     accent: '#dcfce7',
     tag: 'Favorit',
   },
+  // === MENU KHUSUS BAKUL MIE AYAM & PENYETAN (WARKOP STK CABANG KENJERAN) ===
+  {
+    id: 'mie_ayam_ori',
+    name: 'Mie Ayam Pangsit Cak Slamet',
+    category: 'Makanan Berat',
+    price: 12000,
+    hunger: 48,
+    energy: 24,
+    mood: 28,
+    buff: { type: 'warmth', label: 'Kenyang Mie Ayam', duration: 60 },
+    desc: 'Mie kuning kenyal dengan topping ayam kecap gurih, pangsit renyah, sawi & kuah kaldu hangat khas Kenjeran.',
+    color: '#eab308',
+    accent: '#fef9c3',
+    tag: 'Bakul Mie Ayam',
+  },
+  {
+    id: 'mie_ayam_bakso',
+    name: 'Mie Ayam Bakso Jumbo',
+    category: 'Makanan Berat',
+    price: 16000,
+    hunger: 58,
+    energy: 28,
+    mood: 32,
+    buff: { type: 'speed', label: 'Tenaga Bakso +20%', duration: 60 },
+    desc: 'Porsi puas Mie Ayam Cak Slamet lengkap dengan bakso daging sapi jumbo & ceker empuk!',
+    color: '#ca8a04',
+    accent: '#fef08a',
+    tag: 'Best Seller Kenjeran',
+  },
+  {
+    id: 'ayam_penyet',
+    name: 'Ayam Goreng Penyet Sambal Bawang',
+    category: 'Makanan Berat',
+    price: 16000,
+    hunger: 56,
+    energy: 28,
+    mood: 34,
+    buff: { type: 'mood', label: 'Pedas Nampol +', duration: 65 },
+    desc: 'Ayam goreng gurih dipenyet langsung di cobek sambal bawang pedas, lengkap nasi hangat, tahu, tempe & lalapan!',
+    color: '#b91c1c',
+    accent: '#fee2e2',
+    tag: 'Penyetan Kenjeran',
+  },
+  {
+    id: 'lele_penyet',
+    name: 'Lele Penyet Lalapan Mbak Yuni',
+    category: 'Makanan Berat',
+    price: 13000,
+    hunger: 50,
+    energy: 24,
+    mood: 28,
+    buff: null,
+    desc: 'Lele goreng garing kriuk dengan sambal terasi tomat segar & lalapan kemangi timun.',
+    color: '#dc2626',
+    accent: '#ffedd5',
+    tag: 'Penyetan Hemat',
+  },
+  {
+    id: 'tempe_penyet',
+    name: 'Tempe & Tahu Penyet Pedas',
+    category: 'Camilan',
+    price: 10000,
+    hunger: 34,
+    energy: 18,
+    mood: 24,
+    buff: null,
+    desc: 'Tempe & tahu goreng hangat dipenyet sambal cobek ekstra pedas — cocok buat lauk ngopi rame-rame!',
+    color: '#ea580c',
+    accent: '#fed7aa',
+    tag: 'Lauk Nongkrong',
+  },
 ];
 
 export function getMenuItem(id) {
@@ -127,9 +198,14 @@ export function getFoodIconSvg(id) {
   switch (id) {
     case 'indomie_stk':
     case 'mie_nyemek':
+    case 'mie_ayam_ori':
+    case 'mie_ayam_bakso':
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M7 12c1-2.5 3-2.5 4 0s3 2.5 4 0"/><path d="M15 5l4-2M14 8l6-3"/><path d="M9 20h6"/></svg>`;
     case 'tahu_kocek':
     case 'roti_bakar':
+    case 'ayam_penyet':
+    case 'lele_penyet':
+    case 'tempe_penyet':
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="8" height="8" rx="2"/><rect x="11" y="7" width="9" height="9" rx="2.5"/><path d="M7 13h2M14 11h3"/></svg>`;
     case 'kopi_hitam_stk':
     case 'kopi_aren':

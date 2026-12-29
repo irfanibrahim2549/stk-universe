@@ -1,6 +1,6 @@
 // HUD, Minimap, Modals (Menu Warung STK, Dialogue, Bag, Quests, Bulletin), and Toasts
 import { WARUNG_MENU, formatRupiah, getFoodIconSvg } from '../data/menu.js';
-import { WORLD_SIZE, TILE } from '../data/worldData.js';
+import { WORLD_SIZE, TILE, getZoneAt } from '../data/worldData.js';
 import { formatClock, getPhaseLabel } from '../engine/lighting.js';
 
 export class HudManager {
@@ -111,11 +111,26 @@ export class HudManager {
     this.elGofoodText = document.getElementById('gofood-banner-text');
     this.elGofoodTimer = document.getElementById('gofood-banner-timer');
 
+    this.minimapCard = document.getElementById('minimap-card');
     this.minimapCanvas = document.getElementById('minimap-canvas');
     this.minimapCtx = this.minimapCanvas.getContext('2d');
     this.minimapBgCanvas = document.createElement('canvas');
     this.minimapBgCtx = this.minimapBgCanvas.getContext('2d');
     this.minimapCacheKey = '';
+
+    // Interactive Full World Map modal (cached static canvas for entry-level perf)
+    this.elWorldMapModal = document.getElementById('world-map-modal');
+    this.worldMapCanvas = document.getElementById('world-map-canvas');
+    this.worldMapCtx = this.worldMapCanvas?.getContext('2d') || null;
+    this.worldMapBgCanvas = document.createElement('canvas');
+    this.worldMapBgCtx = this.worldMapBgCanvas.getContext('2d');
+    this.worldMapBgBuilt = false;
+    this.elWorldMapPins = document.getElementById('world-map-pins');
+    this.elWorldMapList = document.getElementById('world-map-list');
+    this.elWorldMapHover = document.getElementById('world-map-hover');
+    this.worldMapHoverCoord = null;
+    this.worldMapStateRef = null;
+    this.worldMapPinsBuilt = false;
 
     this.bindControls();
   }
@@ -239,11 +254,61 @@ export class HudManager {
     });
 
     // Click backdrop to close modals
-    [this.elMenuModal, this.elBagModal, this.elQuestModal, this.elBulletinModal].forEach((modal) => {
+    [this.elMenuModal, this.elBagModal, this.elQuestModal, this.elBulletinModal, this.elWorldMapModal].forEach((modal) => {
+      if (!modal) return;
       modal.addEventListener('click', (e) => {
         if (e.target === modal) this.closeAllModals();
       });
     });
+
+    // Click or Enter on Minimap opens Interactive Full World Map
+    if (this.minimapCard) {
+      this.minimapCard.addEventListener('click', () => this.cb.onToggleWorldMap?.());
+      this.minimapCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.cb.onToggleWorldMap?.();
+        }
+      });
+    }
+
+    // Hover & Click on Full World Map Canvas to Fast Travel anywhere!
+    if (this.worldMapCanvas) {
+      const getTileFromEvent = (e) => {
+        const rect = this.worldMapCanvas.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        return {
+          x: Math.max(1.5, Math.min(WORLD_SIZE - 1.5, nx * WORLD_SIZE)),
+          y: Math.max(1.5, Math.min(WORLD_SIZE - 1.5, ny * WORLD_SIZE)),
+        };
+      };
+
+      this.worldMapCanvas.addEventListener('mousemove', (e) => {
+        if (!this.worldMapStateRef) return;
+        const pos = getTileFromEvent(e);
+        this.worldMapHoverCoord = pos;
+        const zone = getZoneAt(pos.x, pos.y);
+        if (this.elWorldMapHover) {
+          this.elWorldMapHover.textContent = `📍 ${zone.name} (${Math.round(pos.x)}, ${Math.round(pos.y)}) — Klik untuk langsung pindah`;
+        }
+        this.drawWorldMapFrame(this.worldMapStateRef);
+      });
+
+      this.worldMapCanvas.addEventListener('mouseleave', () => {
+        this.worldMapHoverCoord = null;
+        if (this.elWorldMapHover) {
+          this.elWorldMapHover.textContent = 'Arahkan kursor ke peta lalu klik untuk langsung teleport...';
+        }
+        if (this.worldMapStateRef) this.drawWorldMapFrame(this.worldMapStateRef);
+      });
+
+      this.worldMapCanvas.addEventListener('click', (e) => {
+        const pos = getTileFromEvent(e);
+        this.closeWorldMap();
+        this.cb.onWorldMapTeleportCoord?.(pos.x, pos.y);
+      });
+    }
 
     // Menu category filters
     document.querySelectorAll('[data-menu-cat]').forEach((btn) => {
@@ -588,14 +653,12 @@ export class HudManager {
     }
   }
 
-  ensureMinimapBgCache(state, map, mapW, mapH, size, cellX, cellY) {
-    const cacheKey = `${state.activeInterior ? state.activeInterior.id : 'outdoor'}:${size}`;
-    if (this.minimapCacheKey === cacheKey) return;
-    this.minimapCacheKey = cacheKey;
-    this.minimapBgCanvas.width = size;
-    this.minimapBgCanvas.height = size;
-    const bctx = this.minimapBgCtx;
-    bctx.clearRect(0, 0, size, size);
+  buildStaticMapCanvas(targetCanvas, targetCtx, map, mapW, mapH, size) {
+    targetCanvas.width = size;
+    targetCanvas.height = size;
+    const cellX = size / mapW;
+    const cellY = size / mapH;
+    targetCtx.clearRect(0, 0, size, size);
 
     for (let y = 0; y < mapH; y++) {
       for (let x = 0; x < mapW; x++) {
@@ -625,23 +688,176 @@ export class HudManager {
         else if (t === 'padel') color = '#0ea5e9';
         else if (t === 'futsal') color = '#16a34a';
         else if (t === 'bamboo_a' || t === 'bamboo_b') color = '#b4834b';
-        bctx.fillStyle = color;
-        bctx.fillRect(x * cellX, y * cellY, cellX + 0.5, cellY + 0.5);
+        targetCtx.fillStyle = color;
+        targetCtx.fillRect(x * cellX, y * cellY, cellX + 0.5, cellY + 0.5);
       }
     }
 
     // Static Buildings (outdoors)
     for (const b of map.buildings || []) {
-      bctx.fillStyle =
-        b.type === 'warung_stk'
+      targetCtx.fillStyle =
+        b.type === 'warung_stk' || b.type === 'warung_stk_kenjeran'
           ? '#f97316'
           : b.type === 'grand_city'
             ? '#0284c7'
             : b.type === 'gas_station'
               ? b.primary
               : b.roofLight || '#cbd5e1';
-      bctx.fillRect(b.x * cellX, b.y * cellY, b.w * cellX, b.h * cellY);
+      targetCtx.fillRect(b.x * cellX, b.y * cellY, b.w * cellX, b.h * cellY);
+      if (size >= 360) {
+        targetCtx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+        targetCtx.lineWidth = 1;
+        targetCtx.strokeRect(b.x * cellX, b.y * cellY, b.w * cellX, b.h * cellY);
+      }
     }
+  }
+
+  ensureMinimapBgCache(state, map, mapW, mapH, size) {
+    const cacheKey = `${state.activeInterior ? state.activeInterior.id : 'outdoor'}:${size}`;
+    if (this.minimapCacheKey === cacheKey) return;
+    this.minimapCacheKey = cacheKey;
+    this.buildStaticMapCanvas(this.minimapBgCanvas, this.minimapBgCtx, map, mapW, mapH, size);
+  }
+
+  openWorldMap(state, landmarks) {
+    if (!this.elWorldMapModal || !this.worldMapCanvas) return;
+    this.closeAllModals();
+    this.worldMapStateRef = state;
+    this.worldMapHoverCoord = null;
+
+    if (!this.worldMapBgBuilt) {
+      this.buildStaticMapCanvas(
+        this.worldMapBgCanvas,
+        this.worldMapBgCtx,
+        state.world,
+        WORLD_SIZE,
+        WORLD_SIZE,
+        this.worldMapCanvas.width
+      );
+      this.worldMapBgBuilt = true;
+    }
+
+    if (!this.worldMapPinsBuilt && this.elWorldMapPins && this.elWorldMapList) {
+      this.elWorldMapPins.innerHTML = '';
+      this.elWorldMapList.innerHTML = '';
+
+      landmarks.forEach((loc) => {
+        // Pin directly on the map
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'world-map-pin';
+        pin.style.left = `${(loc.x / WORLD_SIZE) * 100}%`;
+        pin.style.top = `${(loc.y / WORLD_SIZE) * 100}%`;
+        pin.title = `Teleport ke ${loc.name}`;
+        pin.innerHTML = `<span>${loc.icon}</span><span class="pin-text">${loc.name}</span>`;
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.closeWorldMap();
+          this.cb.onPhoneTeleport?.(loc.id);
+        });
+        this.elWorldMapPins.appendChild(pin);
+
+        // Quick-jump sidebar item
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'world-map-loc-btn';
+        item.innerHTML = `<span>${loc.icon} ${loc.name}</span><span>Teleport →</span>`;
+        item.addEventListener('click', () => {
+          this.closeWorldMap();
+          this.cb.onPhoneTeleport?.(loc.id);
+        });
+        this.elWorldMapList.appendChild(item);
+      });
+
+      this.worldMapPinsBuilt = true;
+    }
+
+    if (this.elWorldMapHover) {
+      this.elWorldMapHover.textContent = 'Arahkan kursor ke peta lalu klik untuk langsung teleport...';
+    }
+    this.drawWorldMapFrame(state);
+    this.elWorldMapModal.classList.remove('is-hidden');
+  }
+
+  closeWorldMap() {
+    this.elWorldMapModal?.classList.add('is-hidden');
+    this.worldMapHoverCoord = null;
+  }
+
+  drawWorldMapFrame(state) {
+    const ctx = this.worldMapCtx;
+    if (!ctx || !this.worldMapBgBuilt) return;
+    const size = this.worldMapCanvas.width;
+    const cell = size / WORLD_SIZE;
+
+    ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(this.worldMapBgCanvas, 0, 0);
+
+    // Collectibles & key props on outdoor world
+    for (const p of state.world.props) {
+      if (p.collected) continue;
+      if (p.type === 'collectible') {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(p.x * cell, p.y * cell, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Outdoor NPCs
+    for (const npc of state.npcs) {
+      ctx.fillStyle = npc.isCat ? '#fbbf24' : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(npc.x * cell, npc.y * cell, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Remote multiplayer players (outdoor)
+    if (state.remotePlayersInRoom) {
+      for (const rp of state.remotePlayersInRoom) {
+        if (rp.room && rp.room !== 'outdoor') continue;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(rp.x * cell, rp.y * cell, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(rp.x * cell, rp.y * cell, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Hover target crosshair
+    if (this.worldMapHoverCoord) {
+      const hx = this.worldMapHoverCoord.x * cell;
+      const hy = this.worldMapHoverCoord.y * cell;
+      ctx.strokeStyle = 'rgba(255, 247, 237, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Current player marker (if indoors, show exit location on outdoor map)
+    const pPos = state.activeInterior?.exitTo || state.player;
+    const px = pPos.x * cell;
+    const py = pPos.y * cell;
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+    ctx.beginPath();
+    ctx.arc(px, py, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(px, py, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   renderMinimap(state) {
@@ -653,7 +869,7 @@ export class HudManager {
     const cellX = size / mapW;
     const cellY = size / mapH;
 
-    this.ensureMinimapBgCache(state, map, mapW, mapH, size, cellX, cellY);
+    this.ensureMinimapBgCache(state, map, mapW, mapH, size);
     ctx.clearRect(0, 0, size, size);
     ctx.drawImage(this.minimapBgCanvas, 0, 0);
 
@@ -882,6 +1098,7 @@ export class HudManager {
     this.elBulletinModal.classList.add('is-hidden');
     this.elPhoneOverlay?.classList.add('is-hidden');
     this.elBaristaOverlay?.classList.add('is-hidden');
+    this.closeWorldMap();
     if (alsoCloseDialogue) this.closeDialogue();
   }
 
@@ -892,6 +1109,7 @@ export class HudManager {
       !this.elQuestModal.classList.contains('is-hidden') ||
       !this.elBulletinModal.classList.contains('is-hidden') ||
       !this.elDialogue.classList.contains('is-hidden') ||
+      (this.elWorldMapModal && !this.elWorldMapModal.classList.contains('is-hidden')) ||
       (this.elPhoneOverlay && !this.elPhoneOverlay.classList.contains('is-hidden')) ||
       (this.elBaristaOverlay && !this.elBaristaOverlay.classList.contains('is-hidden'))
     );

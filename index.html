@@ -140,7 +140,7 @@
         </button>
       </div>
       <div class="controls-hint">
-        <kbd>WASD</kbd> / Klik Jalan · <kbd>E</kbd> Interaksi · <kbd>Enter</kbd> Chat · <kbd>Tab</kbd> HP · <kbd>I</kbd> Tas
+        <kbd>WASD</kbd> / Klik Jalan · <kbd>E</kbd> Interaksi · <kbd>M</kbd> Peta · <kbd>Enter</kbd> Chat · <kbd>Tab</kbd> HP · <kbd>I</kbd> Tas
       </div>
     </nav>
 
@@ -156,10 +156,13 @@
       <button type="submit" class="chat-send-btn">Kirim</button>
     </form>
 
-    <!-- BOTTOM-RIGHT HUD: Isometric Neighborhood Minimap -->
+    <!-- BOTTOM-RIGHT HUD: Isometric Neighborhood Minimap (Click or [M] to expand World Map) -->
     <div class="hud-bottom-right">
-      <div class="glass-card minimap-card">
-        <canvas id="minimap-canvas" width="158" height="158"></canvas>
+      <div id="minimap-card" class="glass-card minimap-card" role="button" tabindex="0" title="Klik atau tekan [M] untuk buka Peta Besar & Teleport" aria-label="Buka Peta Besar Kota Surabaya">
+        <div class="minimap-canvas-wrap">
+          <canvas id="minimap-canvas" width="158" height="158"></canvas>
+          <span class="minimap-open-pill">🗺️ Peta [M]</span>
+        </div>
         <div class="minimap-legend">
           <span><i class="dot dot-stk"></i>Warung STK</span>
           <span><i class="dot dot-npc"></i>Warga</span>
@@ -648,6 +651,41 @@
           <button type="button" class="phone-tab" data-phone-tab="radio">📻 Radio</button>
         </div>
         <div id="phone-body" class="phone-body"></div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE WORLD MAP MODAL (Click Minimap or [M]) -->
+    <div id="world-map-modal" class="world-map-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Peta Kota Surabaya">
+      <div class="world-map-shell">
+        <div class="world-map-head">
+          <div>
+            <h3>🗺️ Peta Kota Surabaya — Warung STK</h3>
+            <p>Klik pin lokasi atau titik mana saja di peta untuk langsung berpindah (Fast Travel)</p>
+          </div>
+          <button id="btn-world-map-close" type="button" class="btn-close-modal" data-close-modal aria-label="Tutup Peta">×</button>
+        </div>
+
+        <div class="world-map-body">
+          <div class="world-map-stage">
+            <canvas id="world-map-canvas" width="520" height="520"></canvas>
+            <div id="world-map-pins" class="world-map-pins"></div>
+          </div>
+
+          <aside class="world-map-sidebar" aria-label="Daftar Lokasi Cepat">
+            <div class="world-map-side-title">Lokasi Penting</div>
+            <div id="world-map-list" class="world-map-list"></div>
+          </aside>
+        </div>
+
+        <div class="world-map-foot">
+          <span id="world-map-hover" class="world-map-hover">Arahkan kursor ke peta lalu klik untuk langsung teleport...</span>
+          <div class="world-map-legend">
+            <span><i class="dot dot-stk"></i>Kamu</span>
+            <span><i class="dot dot-npc"></i>Warga</span>
+            <span><i class="dot dot-coin"></i>Kupon</span>
+            <span><i class="dot dot-online"></i>Online</span>
+          </div>
+        </div>
       </div>
     </div>
 

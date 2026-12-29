@@ -17,7 +17,7 @@ export const INTERIORS = {
     ambientBg: '#0c1726',
     tint: { r: 10, g: 24, b: 48, a: 0.06, lamp: 0.85 },
     spawn: { x: 7.4, y: 10.2 },
-    exitTo: { x: 41.1, y: 49.4 },
+    exitTo: { x: 23.6, y: 33.2 },
     decorations: [
       { kind: 'poster_ps', wall: 'left', pos: 3.4, z: 52, title: 'GRAND CITY XXI', sub: 'NOW SHOWING • STUDIO 1-6' },
       { kind: 'poster_stk', wall: 'left', pos: 10.5, z: 52, title: 'FOOD LOFT LT.4', sub: 'Solaria • Yoshinoya • J.CO' },
@@ -453,6 +453,301 @@ export const INTERIORS = {
       { x: 4.5, y: 8.5, radius: 240, color: '#fef08a', intensity: 0.85 },
       { x: 8.8, y: 9.0, radius: 250, color: '#fef9c3', intensity: 0.9 },
       { x: 12.8, y: 8.0, radius: 230, color: '#fde68a', intensity: 0.88 },
+    ],
+  },
+
+  warung_stk_kenjeran: {
+    id: 'warung_stk_kenjeran',
+    name: '"STK" Cabang Kenjeran',
+    subtitle: 'Jl. Kenjeran No. 329 Surabaya · Kopi, Mie Ayam, Penyetan & Playbox',
+    width: 18,
+    height: 12,
+    wallHeight: 84,
+    wallLeft: '#facc15',
+    wallRight: '#eab308',
+    wallTrim: '#dc2626',
+    wallBlackStripe: true,
+    floorA: '#9ca3af',
+    floorB: '#9098a5',
+    ambientBg: '#161412',
+    tint: { r: 20, g: 18, b: 14, a: 0.07, lamp: 0.92 },
+    spawn: { x: 8.8, y: 10.5 },
+    exitTo: { x: 41.0, y: 48.6 },
+    decorations: [
+      { kind: 'poster_stk_real', wall: 'left', pos: 9.0, z: 54, title: '"STK" (Sedulur Tunggal Kopi)', sub: 'Jl. Kenjeran No. 329 Surabaya' },
+      { kind: 'poster_stk_warn', wall: 'left', pos: 2.2, z: 48, title: 'PARKIR', sub: 'MOTOR YANG RAPI • DIKUNCI GANDA' },
+      { kind: 'poster_stk_warn', wall: 'left', pos: 15.2, z: 48, title: 'TOILET', sub: 'BERSIH & NYAMAN 24 JAM' },
+      { kind: 'poster_stk_warn', wall: 'right', pos: 8.2, z: 50, title: 'INFO ...!!!', sub: 'PESEN SISAN MBAYAR' },
+      { kind: 'poster_stk_real', wall: 'right', pos: 3.4, z: 52, title: 'STK KENJERAN', sub: 'Kopi • Mie Ayam • Penyetan • Playbox' },
+    ],
+    buildTiles() {
+      const tiles = [];
+      for (let y = 0; y < 12; y++) {
+        const row = [];
+        for (let x = 0; x < 18; x++) {
+          // Right-front bar/kasir kitchen tile (matching Jl. Kenjeran No. 329 layout!)
+          if (x >= 14 && x <= 16 && y >= 7 && y <= 10) {
+            row.push('kitchen_tile');
+          } else if (x >= 5 && x <= 12 && y >= 1 && y <= 2) {
+            // Back culinary strip for Bakul Mie Ayam & Warung Penyetan
+            row.push('kitchen_tile');
+          } else {
+            row.push((x + y) % 2 === 0 ? 'stk_paving_a' : 'stk_paving_b');
+          }
+        }
+        tiles.push(row);
+      }
+      return tiles;
+    },
+    props: [
+      // Exit doorway mat back to Jl. Kenjeran
+      { id: 'exit_kenjeran', type: 'door_mat', x: 8.8, y: 11.2, radius: 0.4, collidable: false, interactable: true, label: 'Keluar ke Jl. Kenjeran (STK Cabang 2)', action: 'exit_interior', color: '#facc15' },
+
+      // === SISI KANAN DEPAN: BAR & KASIR WARKOP STK KENJERAN (sama seperti foto asli!) ===
+      { id: 'kenj_counter', type: 'indoor_counter', x: 14.8, y: 8.6, radius: 0.55, collidable: true, interactable: true, label: 'Pesan Menu Warkop STK Kenjeran (Pesen Sisan Mbayar!)', action: 'open_menu' },
+      { id: 'kenj_sachet_wall', type: 'sachet_wall', x: 16.4, y: 7.4, radius: 0.3, collidable: false },
+      { id: 'kenj_fridge', type: 'fridge', x: 16.5, y: 9.8, radius: 0.45, collidable: true },
+      { id: 'kenj_speaker', type: 'stk_speaker', x: 13.6, y: 10.2, radius: 0.35, collidable: true },
+      { id: 'kenj_galon', type: 'galon', x: 16.2, y: 6.4, radius: 0.3, collidable: true },
+
+      // === SISI BELAKANG TENGAH: BAKUL MIE AYAM & WARUNG PENYETAN ===
+      { id: 'stand_mie_ayam', type: 'stand_mie_ayam', x: 6.4, y: 2.1, radius: 0.65, collidable: true, interactable: true, label: 'Beli Mie Ayam Cak Slamet (Mulai Rp 12rb)', action: 'open_mie_ayam' },
+      { id: 'stand_penyetan', type: 'stand_penyetan', x: 10.8, y: 2.1, radius: 0.65, collidable: true, interactable: true, label: 'Beli Penyetan Mbak Yuni (Mulai Rp 10rb)', action: 'open_penyetan' },
+
+      // Big Nobar TV mounted on back-right yellow wall
+      { id: 'kenj_nobar_tv', type: 'nobar_tv', x: 15.2, y: 1.0, radius: 0.45, collidable: true },
+
+      // === SISI KIRI: JALUR PARKIR MOTOR INDOOR (sesuai foto STK Kenjeran!) ===
+      { id: 'kenj_park_m1', type: 'scooter', x: 1.6, y: 3.2, color: '#18181b', facing: 1, radius: 0.4, collidable: true },
+      { id: 'kenj_park_m2', type: 'scooter', x: 1.6, y: 5.2, color: '#dc2626', facing: 1, radius: 0.4, collidable: true },
+      { id: 'kenj_park_m3', type: 'scooter', x: 1.6, y: 7.2, color: '#0284c7', facing: 1, radius: 0.4, collidable: true },
+      { id: 'kenj_park_m4', type: 'scooter', x: 1.6, y: 9.2, color: '#16a34a', facing: 1, radius: 0.4, collidable: true },
+
+      // Yellow-Black-Red Steel Support Pillars along the long hall (matching real photos!)
+      { id: 'kenj_pillar_1', type: 'stk_pillar', x: 3.6, y: 4.4, radius: 0.18, collidable: true },
+      { id: 'kenj_pillar_2', type: 'stk_pillar', x: 3.6, y: 8.2, radius: 0.18, collidable: true },
+      { id: 'kenj_pillar_3', type: 'stk_pillar', x: 8.8, y: 4.4, radius: 0.18, collidable: true },
+      { id: 'kenj_pillar_4', type: 'stk_pillar', x: 8.8, y: 8.2, radius: 0.18, collidable: true },
+      { id: 'kenj_pillar_5', type: 'stk_pillar', x: 13.0, y: 4.4, radius: 0.18, collidable: true },
+
+      // === DERETAN PANJANG MEJA KUNING RANGKA MERAH KHAS STK KENJERAN ===
+      // Lorong kiri-tengah
+      { id: 'kenj_t1', type: 'stk_table', basket: '#2563eb', x: 5.2, y: 4.6, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      { id: 'kenj_t2', type: 'stk_table', basket: '#ec4899', x: 7.6, y: 4.6, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      { id: 'kenj_t3', type: 'stk_table', basket: '#16a34a', x: 10.6, y: 4.6, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      // Baris tengah
+      { id: 'kenj_t4', type: 'stk_table', basket: '#dc2626', x: 5.2, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      { id: 'kenj_t5', type: 'stk_table', basket: '#2563eb', x: 7.6, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      { id: 'kenj_t6', type: 'stk_table', basket: '#ec4899', x: 10.6, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      // Baris depan
+      { id: 'kenj_t7', type: 'stk_table', basket: '#16a34a', x: 5.2, y: 9.0, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      { id: 'kenj_t8', type: 'stk_table', basket: '#dc2626', x: 7.6, y: 9.0, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+      { id: 'kenj_t9', type: 'stk_table', basket: '#2563eb', x: 11.2, y: 9.0, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
+
+      // === 2 MEJA STK PLAYBOX DI POJOK BELAKANG KANAN ===
+      {
+        id: 'kenj_ps_1',
+        type: 'playbox_table',
+        x: 15.0,
+        y: 2.8,
+        radius: 0.5,
+        collidable: true,
+        interactable: true,
+        label: 'Main STK Playbox Kenjeran — Meja A (Solo / Mabar 2P)',
+        action: 'ps_menu',
+        seatPos: { x: 14.35, y: 3.55 },
+        partnerSeatPos: { x: 15.55, y: 3.55 },
+        faceTarget: { x: 15.0, y: 2.8 },
+        stationNum: 1,
+      },
+      {
+        id: 'kenj_ps_2',
+        type: 'playbox_table',
+        x: 15.0,
+        y: 5.1,
+        radius: 0.5,
+        collidable: true,
+        interactable: true,
+        label: 'Main STK Playbox Kenjeran — Meja B (Solo / Mabar 2P)',
+        action: 'ps_menu',
+        seatPos: { x: 14.35, y: 5.85 },
+        partnerSeatPos: { x: 15.55, y: 5.85 },
+        faceTarget: { x: 15.0, y: 5.1 },
+        stationNum: 2,
+      },
+    ],
+    npcs: [
+      {
+        id: 'arief_kenjeran',
+        name: 'Mas Arief',
+        role: 'Barista "STK" Kenjeran',
+        x: 15.6,
+        y: 8.4,
+        homeX: 15.6,
+        homeY: 8.4,
+        facing: { x: -1, y: 0.2 },
+        shirt: '#18181b',
+        pants: '#1e293b',
+        skin: '#d6a17a',
+        hair: '#1c1917',
+        apron: '#facc15',
+        stationary: true,
+        avatarColor: '#eab308',
+        ambientLines: ['Sugeng rawuh di STK Kenjeran lur!', 'Pesen sisan mbayar ya rek!', 'Ada Mie Ayam & Penyetan di belakang!'],
+        getDialogue() {
+          return {
+            text: 'Sugeng rawuh di Warkop "STK" Cabang Kenjeran No. 329! Pesen sisan mbayar ya lur — di sini lengkap ada kopi, Playbox A & B, plus Bakul Mie Ayam Cak Slamet & Penyetan Mbak Yuni di sisi belakang!',
+            choices: [
+              { label: 'Buka Menu Warkop STK', action: 'open_menu', primary: true },
+              { label: 'Sip Mas Arief, muter dulu!', action: 'close' },
+            ],
+          };
+        },
+      },
+      {
+        id: 'cak_slamet_mie',
+        name: 'Cak Slamet',
+        role: 'Bakul Mie Ayam Kenjeran',
+        x: 6.4,
+        y: 1.35,
+        homeX: 6.4,
+        homeY: 1.35,
+        facing: { x: 0, y: 1 },
+        shirt: '#facc15',
+        pants: '#1e293b',
+        skin: '#c68d65',
+        hair: '#1c1917',
+        apron: '#dc2626',
+        stationary: true,
+        avatarColor: '#eab308',
+        ambientLines: ['Mie Ayam Pangsit hangat lur!', 'Kuah kaldu segar baru mendidih~', 'Mie Ayam Bakso Jumbo cuma 16 ribu!'],
+        getDialogue() {
+          return {
+            text: 'Monggo mas/mbak! Mie Ayam Cak Slamet khas STK Kenjeran — mie kenyal, ayam kecap melimpah, pangsit renyah! Mau pesan yang mana?',
+            choices: [
+              { label: '🍜 Beli Mie Ayam Pangsit (Rp 12.000)', action: 'buy_mie_ayam_ori', primary: true },
+              { label: '🍜 Beli Mie Ayam Bakso Jumbo (Rp 16.000)', action: 'buy_mie_ayam_bakso' },
+              { label: 'Nanti dulu ya Cak', action: 'close' },
+            ],
+          };
+        },
+      },
+      {
+        id: 'mbak_yuni_penyet',
+        name: 'Mbak Yuni',
+        role: 'Warung Penyetan STK Kenjeran',
+        x: 10.8,
+        y: 1.35,
+        homeX: 10.8,
+        homeY: 1.35,
+        facing: { x: 0, y: 1 },
+        shirt: '#dc2626',
+        pants: '#1e293b',
+        skin: '#deb089',
+        hair: '#292524',
+        apron: '#fef08a',
+        stationary: true,
+        avatarColor: '#dc2626',
+        ambientLines: ['Sambal bawang ulek dadakan!', 'Ayam Penyet, Lele Penyet, Tempe Penyet siap!', 'Pedasnya mantap buat temen ngopi!'],
+        getDialogue() {
+          return {
+            text: 'Ayo mampir Warung Penyetan Mbak Yuni! Sambal cobeknya diulek dadakan, lalapan segar, ayam & lele masih panas baru angkat dari wajan!',
+            choices: [
+              { label: '🍗 Beli Ayam Goreng Penyet (Rp 16.000)', action: 'buy_ayam_penyet', primary: true },
+              { label: '🐟 Beli Lele Penyet Lalapan (Rp 13.000)', action: 'buy_lele_penyet' },
+              { label: '🔥 Beli Tempe & Tahu Penyet (Rp 10.000)', action: 'buy_tempe_penyet' },
+              { label: 'Lihat-lihat dulu Mbak', action: 'close' },
+            ],
+          };
+        },
+      },
+      {
+        id: 'bimo_ps',
+        name: 'Galih',
+        role: 'Anak Mabar STK Kenjeran',
+        x: 13.8,
+        y: 3.7,
+        homeX: 13.8,
+        homeY: 3.7,
+        facing: { x: 0.9, y: -0.3 },
+        shirt: '#6366f1',
+        pants: '#1e293b',
+        skin: '#d8a37c',
+        hair: '#0f172a',
+        stationary: true,
+        avatarColor: '#6366f1',
+        ambientLines: ['Gas mabar Playbox Kenjeran!', 'Habis makan penyetan langsung tanding!'],
+        getDialogue() {
+          return {
+            text: 'Ayo mabar Playbox di cabang Kenjeran! Sewa Rp 5.000, kalau kamu menang aku traktir Rp 10.000!',
+            choices: [
+              { label: 'Gas Mabar Playbox Bareng Galih! (Rp 5.000 · 14d)', action: 'mabar_bimo', primary: true },
+              { label: 'Bentar ya Lih', action: 'close' },
+            ],
+          };
+        },
+      },
+      {
+        id: 'dika_ps',
+        name: 'Bayu',
+        role: 'Jagoan Playbox Kenjeran',
+        x: 13.8,
+        y: 6.0,
+        homeX: 13.8,
+        homeY: 6.0,
+        facing: { x: 0.9, y: -0.3 },
+        shirt: '#dc2626',
+        pants: '#0f172a',
+        skin: '#c9936d',
+        hair: '#1c1917',
+        stationary: true,
+        avatarColor: '#dc2626',
+        ambientLines: ['Siapa berani lawan di Meja B?', 'Mode pro Kenjeran nih!'],
+        getDialogue() {
+          return {
+            text: 'Berani tantang aku mabar 2P di Playbox Meja B Kenjeran? Biaya Rp 6.000, hadiah menang Rp 15.000!',
+            choices: [
+              { label: 'Tantang Mabar Bayu! (Rp 6.000 · 15d)', action: 'mabar_dika', primary: true },
+              { label: 'Pemanasan dulu', action: 'close' },
+            ],
+          };
+        },
+      },
+      {
+        id: 'kenj_patron_1',
+        name: 'Rizky',
+        role: 'Anak Kenjeran',
+        x: 5.2, y: 3.9, homeX: 5.2, homeY: 3.9, facing: { x: 0, y: 1 },
+        shirt: '#0284c7', pants: '#1e293b', skin: '#d9a47e', hair: '#1c1917', sitting: true, stationary: true, avatarColor: '#0284c7',
+        ambientLines: ['Mie Ayam Cak Slamet mantap pol!', 'Cabang Kenjeran luas banget lorongnya!'],
+        getDialogue() { return { text: 'Enaknya di STK Kenjeran bisa sekalian pesan Mie Ayam sama Penyetan di dalam!', choices: [{ label: 'Bener banget!', action: 'close', primary: true }] }; },
+      },
+      {
+        id: 'kenj_patron_2',
+        name: 'Putri',
+        role: 'Mahasiswa ITS',
+        x: 7.6, y: 6.1, homeX: 7.6, homeY: 6.1, facing: { x: 0, y: 1 },
+        shirt: '#ec4899', pants: '#334155', skin: '#e0b08a', hair: '#292524', sitting: true, stationary: true, avatarColor: '#ec4899',
+        ambientLines: ['Ayam Penyet Mbak Yuni pedesnya nagih!', 'Lampu plafonnya terang banget buat nugas!'],
+        getDialogue() { return { text: 'Habis kuliah paling pas nongkrong di STK Kenjeran — parkir motor di dalem aman, meja panjangnya banyak!', choices: [{ label: 'Mantap!', action: 'close', primary: true }] }; },
+      },
+      {
+        id: 'kenj_patron_3',
+        name: 'Cak Hendro',
+        role: 'Warga Kenjeran',
+        x: 10.6, y: 6.1, homeX: 10.6, homeY: 6.1, facing: { x: 0, y: 1 },
+        shirt: '#16a34a', pants: '#0f172a', skin: '#c68d65', hair: '#171717', sitting: true, stationary: true, avatarColor: '#16a34a',
+        ambientLines: ['Kopi hitam + tempe penyet juara!', 'Persis Jl. Kenjeran No. 329 asli rek!'],
+        getDialogue() { return { text: 'Dari depan spanduknya sampai meja kuning rangka merahnya persis banget kayak STK Kenjeran!', choices: [{ label: 'Sedulur selawase!', action: 'close', primary: true }] }; },
+      },
+    ],
+    lights: [
+      { x: 5.5, y: 3.5, radius: 260, color: '#f8fafc', intensity: 0.95 },
+      { x: 9.5, y: 3.5, radius: 260, color: '#fef9c3', intensity: 0.95 },
+      { x: 14.0, y: 3.8, radius: 240, color: '#f8fafc', intensity: 0.9 },
+      { x: 5.5, y: 7.5, radius: 260, color: '#f8fafc', intensity: 0.9 },
+      { x: 9.5, y: 7.5, radius: 260, color: '#fef08a', intensity: 0.92 },
+      { x: 14.5, y: 8.2, radius: 260, color: '#fde047', intensity: 0.98 },
     ],
   },
 

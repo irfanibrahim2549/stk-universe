@@ -210,13 +210,21 @@ function enterInterior(interiorId) {
   state.camera.x = room.width * 0.5;
   state.camera.y = room.height * 0.52;
   state.camera.targetZoom =
-    room.id === 'grand_city' ? 0.88 : room.id === 'warung_stk' ? 0.84 : 1.18;
+    room.id === 'grand_city'
+      ? 0.88
+      : room.id === 'warung_stk'
+        ? 0.84
+        : room.id === 'warung_stk_kenjeran'
+          ? 0.8
+          : 1.18;
   state.transitionAlpha = 0.85;
   sound.playDoor();
   hud.closeAllModals();
   hud.showToast(`Masuk ke ${room.name}!`);
   if (interiorId === 'warung_stk') {
     playBgYouTubeAudio('dangdut_stk', 'Memutar Dangdut Koplo Warung STK!');
+  } else if (interiorId === 'warung_stk_kenjeran') {
+    playBgYouTubeAudio('dangdut_stk', 'Memutar Dangdut Koplo Warkop STK Kenjeran!');
   } else if (interiorId === 'katedral_hky') {
     playBgYouTubeAudio('rohani_hky', 'Memutar Nyanyian Rohani Ave Maria — Katedral HKY!');
   }
@@ -393,6 +401,7 @@ const PHONE_OUTFITS = [
 
 const PHONE_GPS = [
   { id: 'home', label: '☕ Warung STK (Sidosermo)' },
+  { id: 'stk_kenjeran', label: '🍜 Warkop STK Cabang Kenjeran' },
   { id: 'psht', label: '⚔ Markas / Padepokan PSHT' },
   { id: 'mall', label: '🏬 Grand City Mall Surabaya' },
   { id: 'beach', label: '🏄 Pantai Selatan & Laut' },
@@ -401,17 +410,32 @@ const PHONE_GPS = [
   { id: 'masjid', label: '🕌 Masjid Nasional Al-Akbar Surabaya' },
   { id: 'katedral', label: '⛪ Gereja Katedral HKY Surabaya' },
   { id: 'tugu', label: '🗽 Tugu Pahlawan Surabaya' },
-  { id: 'bungkul', label: '🌳 Taman Bungkul Surabaya' },
   { id: 'gofood', label: '🛵 Basecamp GoFood / Ojol' },
   { id: 'billiard', label: '🎱 Billiard Hall STK (8-Ball)' },
   { id: 'race', label: '🏁 Drag Race Boulevard' },
 ];
 
+const WORLD_MAP_LANDMARKS = [
+  { id: 'home', icon: '☕', name: 'Warung STK', x: 17.5, y: 19.0 },
+  { id: 'masjid', icon: '🕌', name: 'Masjid Al-Akbar', x: 56.8, y: 8.6 },
+  { id: 'tugu', icon: '🗽', name: 'Tugu Pahlawan', x: 66.5, y: 17.0 },
+  { id: 'billiard', icon: '🎱', name: 'Billiard 8-Ball', x: 40.8, y: 17.0 },
+  { id: 'mall', icon: '🏬', name: 'Grand City Mall', x: 23.6, y: 33.2 },
+  { id: 'psht', icon: '⚔', name: 'Markas PSHT', x: 40.5, y: 33.4 },
+  { id: 'padel', icon: '🎾', name: 'Padel Club', x: 54.0, y: 32.6 },
+  { id: 'gofood', icon: '🛵', name: 'Basecamp Ojol', x: 64.0, y: 41.5 },
+  { id: 'futsal', icon: '⚽', name: 'Futsal 5v5', x: 9.0, y: 49.4 },
+  { id: 'stk_kenjeran', icon: '🍜', name: 'STK Kenjeran', x: 41.0, y: 48.8 },
+  { id: 'katedral', icon: '⛪', name: 'Katedral HKY', x: 66.5, y: 53.6 },
+  { id: 'race', icon: '🏁', name: 'Drag Race', x: 22.0, y: 55.0 },
+  { id: 'beach', icon: '🏄', name: 'Pantai Selatan', x: 32.0, y: 60.5 },
+];
+
 const GOFOOD_TARGETS = [
   { name: 'Warung STK', x: 17.5, y: 19.0, menuId: 'kopi_hitam_stk', item: 'Kopi Hitam Racik STK' },
   { name: 'Markas PSHT', x: 40.5, y: 33.4, menuId: 'kopi_aren', item: 'Kopi Susu Warkop STK' },
-  { name: 'Grand City Mall', x: 41.1, y: 49.4, menuId: 'tahu_kocek', item: 'Tahu Kocek Viral STK' },
-  { name: 'Taman Bungkul', x: 27.9, y: 33.4, menuId: 'es_teh_jumbo', item: 'Es Teh Manis Jumbo' },
+  { name: 'Grand City Mall', x: 23.6, y: 33.2, menuId: 'tahu_kocek', item: 'Tahu Kocek Viral STK' },
+  { name: 'Warkop STK Kenjeran', x: 41.0, y: 48.8, menuId: 'es_teh_jumbo', item: 'Es Teh Manis Jumbo' },
   { name: 'Tugu Pahlawan', x: 66.5, y: 17.0, menuId: 'indomie_stk', item: 'Indomie Goreng Telur Kornet' },
   { name: 'Padel Club STK', x: 54.0, y: 32.6, menuId: 'es_milo', item: 'Es Milo Susu STK' },
 ];
@@ -946,6 +970,20 @@ const hud = new HudManager({
       hud.openPhone(state, PHONE_GPS, getBeltRank(), PHONE_OUTFITS);
     }
   },
+  onToggleWorldMap() {
+    sound.playClick();
+    const el = document.getElementById('world-map-modal');
+    if (el && !el.classList.contains('is-hidden')) {
+      hud.closeWorldMap();
+    } else {
+      hud.openWorldMap(state, WORLD_MAP_LANDMARKS);
+    }
+  },
+  onWorldMapTeleportCoord(wx, wy) {
+    const safe = findNearestOutdoorWalkable(wx, wy);
+    const zone = getZoneAt(safe.x, safe.y);
+    teleportTo(safe.x, safe.y, -1.2, `📍 Berpindah ke ${zone.name}!`);
+  },
   onRefreshPhone() {
     hud.renderPhone(state, PHONE_GPS, getBeltRank(), PHONE_OUTFITS);
   },
@@ -959,7 +997,7 @@ const hud = new HudManager({
     else if (id === 'masjid') teleportTo(56.8, 8.6, -2.5, 'Tiba di Masjid Nasional Al-Akbar Surabaya! Tekan [E] masuk!');
     else if (id === 'katedral') teleportTo(66.5, 53.6, -2.0, 'Tiba di Gereja Katedral HKY Surabaya! Tekan [E] masuk!');
     else if (id === 'tugu') teleportTo(66.5, 17.0, -2.5, 'Tiba di Tugu Pahlawan Surabaya! Tekan [E] foto bareng!');
-    else if (id === 'bungkul') teleportTo(27.9, 33.4, -1.5, 'Tiba di Taman Bungkul Surabaya! Tekan [E] santai!');
+    else if (id === 'stk_kenjeran') teleportTo(41.0, 48.8, -1.8, 'Tiba di Warkop STK Cabang Kenjeran (Jl. Kenjeran No. 329)! Tekan [E] masuk!');
     else if (id === 'gofood') teleportTo(64.0, 41.5, -1.0, 'Tiba di Basecamp GoFood / Ojol STK! Tekan [E] ambil orderan!');
     else if (id === 'billiard') teleportTo(40.8, 17.0, -1.2, 'Tiba di Billiard Hall STK! Tekan [E] main 8-Ball!');
     else if (id === 'race') teleportTo(22.0, 55.0, 0, 'Tiba di Trek Drag Race Boulevard Selatan! Tekan [E] mulai balap!');
@@ -1064,12 +1102,12 @@ const hud = new HudManager({
     cancelActivity(false);
     dismountVehicle(false);
     state.player.sitting = false;
-    state.player.x = 41.1;
-    state.player.y = 49.4;
+    state.player.x = 23.6;
+    state.player.y = 33.2;
     state.moveTarget = null;
     state.pendingInteract = null;
-    state.camera.x = 41.1;
-    state.camera.y = 47.0;
+    state.camera.x = 23.6;
+    state.camera.y = 30.8;
     sound.playClick();
     hud.showToast('Tiba di Grand City Mall Surabaya! Masuk lewat pintu kaca biru untuk Bioskop, Food Loft & Ice Skating!');
   },
@@ -1205,7 +1243,12 @@ const hud = new HudManager({
     }
 
     if (mode === 'dine') {
-      const seatPos = state.activeInterior?.id === 'warung_stk' ? { x: 2.6, y: 6.2 } : { x: 17.6, y: 18.1 };
+      const seatPos =
+        state.activeInterior?.id === 'warung_stk'
+          ? { x: 2.6, y: 6.2 }
+          : state.activeInterior?.id === 'warung_stk_kenjeran'
+            ? { x: 7.6, y: 7.5 }
+            : { x: 17.6, y: 18.1 };
       startEatingActivity(item, seatPos);
     } else {
       state.inventory.push(item);
@@ -1229,6 +1272,23 @@ const hud = new HudManager({
     }
     if (action === 'open_menu') {
       hud.openMenuModal(state);
+      return;
+    }
+    if (action.startsWith('buy_')) {
+      const itemId = action.slice(4);
+      const item = getMenuItem(itemId);
+      if (item) {
+        if (state.money < item.price) {
+          hud.showToast(`Uang kurang! Butuh ${formatRupiah(item.price)} untuk ${item.name}.`, 'warn');
+          return;
+        }
+        state.money -= item.price;
+        sound.playCoin();
+        hud.closeDialogue();
+        const seat = state.activeInterior?.id === 'warung_stk_kenjeran' ? { x: 7.6, y: 5.3 } : null;
+        startEatingActivity(item, seat);
+        saveGame();
+      }
       return;
     }
     if (action === 'story_stk') {
@@ -1562,6 +1622,42 @@ function spawnFloatingText(x, y, text, color = '#fef08a', zStart = 46) {
   });
 }
 
+// Outdoor-only walkability check & nearest safe tile finder for World Map fast travel
+function isOutdoorPointWalkable(nx, ny) {
+  if (nx < 1.5 || ny < 1.5 || nx > WORLD_SIZE - 1.5 || ny > WORLD_SIZE - 1.5) return false;
+  const map = state.world;
+  const t = map.tiles[Math.floor(ny)]?.[Math.floor(nx)];
+  if (t === TILE.WATER) return false;
+  for (const b of map.buildings || []) {
+    if (!b.collidable) continue;
+    const pad = 0.35;
+    if (nx >= b.x - pad && nx <= b.x + b.w + pad && ny >= b.y - pad && ny <= b.y + b.h + pad) {
+      return false;
+    }
+  }
+  for (const p of map.props) {
+    if (!p.collidable || p.collected) continue;
+    const minDist = (p.radius || 0.32) + 0.25;
+    if (dist(nx, ny, p.x, p.y) < minDist) return false;
+  }
+  return true;
+}
+
+function findNearestOutdoorWalkable(wx, wy) {
+  const cx = clamp(wx, 1.5, WORLD_SIZE - 1.5);
+  const cy = clamp(wy, 1.5, WORLD_SIZE - 1.5);
+  if (isOutdoorPointWalkable(cx, cy)) return { x: cx, y: cy };
+  for (let r = 0.8; r <= 7.5; r += 0.8) {
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      const tx = cx + Math.cos(ang) * r;
+      const ty = cy + Math.sin(ang) * r;
+      if (isOutdoorPointWalkable(tx, ty)) return { x: tx, y: ty };
+    }
+  }
+  return { x: 17.5, y: 19.0 };
+}
+
 // Escape-safe collision check supporting BOTH outdoor world & interior rooms
 function isWalkable(nx, ny, fromX = null, fromY = null) {
   const map = getActiveMap();
@@ -1736,6 +1832,33 @@ function triggerInteraction(target) {
   } else if (p.action === 'open_menu') {
     sound.playClick();
     hud.openMenuModal(state);
+  } else if (p.action === 'open_mie_ayam') {
+    sound.playClick();
+    hud.openDialogue(
+      { name: 'Bakul Mie Ayam Cak Slamet', role: 'Kuliner Warkop STK Kenjeran', avatarColor: '#eab308' },
+      {
+        text: 'Mie Ayam hangat khas STK Kenjeran! Mie kenyal, ayam kecap gurih, pangsit renyah & kuah kaldu segar. Mau langsung santap yang mana?',
+        choices: [
+          { label: '🍜 Mie Ayam Pangsit (Rp 12.000)', action: 'buy_mie_ayam_ori', primary: true },
+          { label: '🍜 Mie Ayam Bakso Jumbo (Rp 16.000)', action: 'buy_mie_ayam_bakso' },
+          { label: 'Nanti dulu Cak', action: 'close' },
+        ],
+      }
+    );
+  } else if (p.action === 'open_penyetan') {
+    sound.playClick();
+    hud.openDialogue(
+      { name: 'Warung Penyetan Mbak Yuni', role: 'Sambal Cobek STK Kenjeran', avatarColor: '#dc2626' },
+      {
+        text: 'Penyetan hangat sambal bawang ulek dadakan! Ayam, lele, tahu & tempe goreng segar siap disantap bareng kopi STK. Pilih laukmu:',
+        choices: [
+          { label: '🍗 Ayam Goreng Penyet (Rp 16.000)', action: 'buy_ayam_penyet', primary: true },
+          { label: '🐟 Lele Penyet Lalapan (Rp 13.000)', action: 'buy_lele_penyet' },
+          { label: '🔥 Tempe & Tahu Penyet (Rp 10.000)', action: 'buy_tempe_penyet' },
+          { label: 'Nanti dulu Mbak', action: 'close' },
+        ],
+      }
+    );
   } else if (p.action === 'eat_or_sit') {
     // If player has food in bag, immediately eat at the table with animation & timer; else sit or open menu!
     if (state.inventory.length > 0) {
@@ -2507,6 +2630,11 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
+  if (key === 'm') {
+    hud.cb.onToggleWorldMap();
+    return;
+  }
+
   if (hud.isAnyModalOpen() || state.activity) return;
 
   if (key === 'e' || key === ' ') {
@@ -3073,11 +3201,13 @@ function update(dt) {
         maxLife: 1.9,
         outdoorOnly: true,
       });
-    } else if (state.activeInterior.id === 'warung_stk') {
+    } else if (state.activeInterior.id === 'warung_stk' || state.activeInterior.id === 'warung_stk_kenjeran') {
+      const sx = state.activeInterior.id === 'warung_stk_kenjeran' ? 6.8 : 3.8;
+      const sy = state.activeInterior.id === 'warung_stk_kenjeran' ? 2.1 : 2.3;
       state.particles.push({
         kind: 'steam',
-        x: 3.8 + (Math.random() - 0.5) * 0.2,
-        y: 2.3 + (Math.random() - 0.5) * 0.2,
+        x: sx + (Math.random() - 0.5) * 0.2,
+        y: sy + (Math.random() - 0.5) * 0.2,
         z: 28,
         vx: 0.05,
         vy: -0.04,
