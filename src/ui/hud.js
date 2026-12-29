@@ -113,6 +113,9 @@ export class HudManager {
 
     this.minimapCanvas = document.getElementById('minimap-canvas');
     this.minimapCtx = this.minimapCanvas.getContext('2d');
+    this.minimapBgCanvas = document.createElement('canvas');
+    this.minimapBgCtx = this.minimapBgCanvas.getContext('2d');
+    this.minimapCacheKey = '';
 
     this.bindControls();
   }
@@ -585,16 +588,14 @@ export class HudManager {
     }
   }
 
-  renderMinimap(state) {
-    const ctx = this.minimapCtx;
-    const size = this.minimapCanvas.width;
-    const map = state.activeInterior || state.world;
-    const mapW = state.activeInterior ? map.width : WORLD_SIZE;
-    const mapH = state.activeInterior ? map.height : WORLD_SIZE;
-    const cellX = size / mapW;
-    const cellY = size / mapH;
-
-    ctx.clearRect(0, 0, size, size);
+  ensureMinimapBgCache(state, map, mapW, mapH, size, cellX, cellY) {
+    const cacheKey = `${state.activeInterior ? state.activeInterior.id : 'outdoor'}:${size}`;
+    if (this.minimapCacheKey === cacheKey) return;
+    this.minimapCacheKey = cacheKey;
+    this.minimapBgCanvas.width = size;
+    this.minimapBgCanvas.height = size;
+    const bctx = this.minimapBgCtx;
+    bctx.clearRect(0, 0, size, size);
 
     for (let y = 0; y < mapH; y++) {
       for (let x = 0; x < mapW; x++) {
@@ -624,14 +625,14 @@ export class HudManager {
         else if (t === 'padel') color = '#0ea5e9';
         else if (t === 'futsal') color = '#16a34a';
         else if (t === 'bamboo_a' || t === 'bamboo_b') color = '#b4834b';
-        ctx.fillStyle = color;
-        ctx.fillRect(x * cellX, y * cellY, cellX + 0.5, cellY + 0.5);
+        bctx.fillStyle = color;
+        bctx.fillRect(x * cellX, y * cellY, cellX + 0.5, cellY + 0.5);
       }
     }
 
-    // Buildings (outdoors)
+    // Static Buildings (outdoors)
     for (const b of map.buildings || []) {
-      ctx.fillStyle =
+      bctx.fillStyle =
         b.type === 'warung_stk'
           ? '#f97316'
           : b.type === 'grand_city'
@@ -639,8 +640,22 @@ export class HudManager {
             : b.type === 'gas_station'
               ? b.primary
               : b.roofLight || '#cbd5e1';
-      ctx.fillRect(b.x * cellX, b.y * cellY, b.w * cellX, b.h * cellY);
+      bctx.fillRect(b.x * cellX, b.y * cellY, b.w * cellX, b.h * cellY);
     }
+  }
+
+  renderMinimap(state) {
+    const ctx = this.minimapCtx;
+    const size = this.minimapCanvas.width;
+    const map = state.activeInterior || state.world;
+    const mapW = state.activeInterior ? map.width : WORLD_SIZE;
+    const mapH = state.activeInterior ? map.height : WORLD_SIZE;
+    const cellX = size / mapW;
+    const cellY = size / mapH;
+
+    this.ensureMinimapBgCache(state, map, mapW, mapH, size, cellX, cellY);
+    ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(this.minimapBgCanvas, 0, 0);
 
     // Props highlights (PS stations, doors, coins)
     for (const p of map.props) {

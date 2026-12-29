@@ -249,13 +249,31 @@ export class IsoRenderer {
 
     // Camera transform: center screen on camera iso target
     const camIso = worldToIso(camera.x, camera.y, 0);
+    const halfViewW = (width * 0.5) / camera.zoom;
+    const halfViewH = (height * 0.5) / camera.zoom;
+    const viewBounds = {
+      minX: camIso.x - halfViewW,
+      maxX: camIso.x + halfViewW,
+      minY: camIso.y - halfViewH,
+      maxY: camIso.y + halfViewH,
+    };
+    const isPointVisible = (wx, wy, padX = 160, padUp = 220, padDown = 140) => {
+      const pIso = worldToIso(wx, wy, 0);
+      return !(
+        pIso.x + padX < viewBounds.minX ||
+        pIso.x - padX > viewBounds.maxX ||
+        pIso.y + padDown < viewBounds.minY ||
+        pIso.y - padUp > viewBounds.maxY
+      );
+    };
+
     ctx.save();
     ctx.translate(width / 2, height / 2);
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(-camIso.x, -camIso.y);
 
     // 2. Render isometric ground tiles + slab rim (and interior cutaway walls if indoors)
-    this.renderGround(ctx, map, time, lighting, Boolean(activeInterior));
+    this.renderGround(ctx, map, time, lighting, Boolean(activeInterior), viewBounds);
     if (activeInterior) {
       this.renderInteriorWalls(ctx, activeInterior, time);
     }
@@ -277,6 +295,18 @@ export class IsoRenderer {
     const drawList = [];
 
     for (const b of map.buildings || []) {
+      const bMinX = (b.x - (b.y + b.h)) * HALF_W;
+      const bMaxX = (b.x + b.w - b.y) * HALF_W;
+      const bMinY = (b.x + b.y) * HALF_H;
+      const bMaxY = (b.x + b.w + b.y + b.h) * HALF_H;
+      if (
+        bMaxX + 140 < viewBounds.minX ||
+        bMinX - 140 > viewBounds.maxX ||
+        bMaxY + 120 < viewBounds.minY ||
+        bMinY - 360 > viewBounds.maxY
+      ) {
+        continue;
+      }
       drawList.push({
         depth: depthKey(b.x + b.w, b.y + b.h, -0.15),
         draw: () => this.drawBuilding(ctx, b, time, lighting),
@@ -286,6 +316,7 @@ export class IsoRenderer {
     for (const p of map.props) {
       if (p.collected) continue;
       if (p.type === 'etalase') continue; // Drawn as part of Warung STK
+      if (!activeInterior && !isPointVisible(p.x, p.y, 170, 240, 140)) continue;
       const bias =
         p.type === 'door_mat' || p.type === 'sajadah_spot' || p.type === 'cushion_mat' || p.type === 'ps_sofa'
           ? -0.45
@@ -299,6 +330,7 @@ export class IsoRenderer {
     }
 
     for (const npc of npcs) {
+      if (!activeInterior && !isPointVisible(npc.x, npc.y, 140, 180, 120)) continue;
       drawList.push({
         depth: depthKey(npc.x, npc.y, 0.05),
         draw: () => this.drawCharacterOrCat(ctx, npc, time, lighting, false, null),
@@ -308,6 +340,7 @@ export class IsoRenderer {
     // Drivable Vehicles (outdoors)
     if (!activeInterior && map.vehicles) {
       for (const v of map.vehicles) {
+        if (!isPointVisible(v.x, v.y, 160, 180, 140)) continue;
         const hasDriver = player.vehicleId === v.id;
         drawList.push({
           depth: depthKey(v.x, v.y, 0.07),
@@ -319,6 +352,7 @@ export class IsoRenderer {
     // Moving NPC Road Traffic (motor with rider, mobil, angkot!)
     if (!activeInterior && state.traffic) {
       for (const tv of state.traffic) {
+        if (!isPointVisible(tv.x, tv.y, 160, 180, 140)) continue;
         const trafficDriver = tv.kind === 'motor'
           ? { shirt: tv.riderShirt || '#334155', skin: '#deb089', helmet: tv.riderHelmet || '#1e293b' }
           : null;
@@ -339,6 +373,7 @@ export class IsoRenderer {
     // Remote multiplayer players in the same room (live WebSocket sync!)
     if (state.remotePlayersInRoom && state.remotePlayersInRoom.length > 0) {
       for (const rp of state.remotePlayersInRoom) {
+        if (!activeInterior && !isPointVisible(rp.x, rp.y, 150, 180, 120)) continue;
         drawList.push({
           depth: depthKey(rp.x, rp.y, 0.075),
           draw: () => this.drawCharacterOrCat(ctx, rp, time, lighting, false, null),
@@ -608,7 +643,7 @@ export class IsoRenderer {
     }
   }
 
-  renderGround(ctx, world, time, lighting, isInterior = false) {
+  renderGround(ctx, world, time, lighting, isInterior = false, viewBounds = null) {
     const { tiles } = world;
     const mapW = isInterior ? world.width : WORLD_SIZE;
     const mapH = isInterior ? world.height : WORLD_SIZE;
@@ -637,10 +672,18 @@ export class IsoRenderer {
     ctx.fillStyle = isInterior ? '#1d1814' : '#2d261f';
     ctx.fill();
 
+    const cullMinX = viewBounds ? viewBounds.minX - 110 : -Infinity;
+    const cullMaxX = viewBounds ? viewBounds.maxX + 110 : Infinity;
+    const cullMinY = viewBounds ? viewBounds.minY - 110 : -Infinity;
+    const cullMaxY = viewBounds ? viewBounds.maxY + 110 : Infinity;
+
     for (let y = 0; y < mapH; y++) {
       for (let x = 0; x < mapW; x++) {
-        const t = tiles[y][x];
         const p = worldToIso(x, y, 0);
+        if (p.x < cullMinX || p.x > cullMaxX || p.y < cullMinY || p.y > cullMaxY) {
+          continue;
+        }
+        const t = tiles[y][x];
 
         let fill = '#6fa354';
         let stroke = 'rgba(0,0,0,0.035)';
