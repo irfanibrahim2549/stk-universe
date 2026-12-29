@@ -68,6 +68,9 @@ export default {
       const stub = env.WORLD_ROOM.getByName(roomName);
       return stub.fetch(request);
     }
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
     return Response.json({
       ok: true,
       service: 'stk-universe-multiplayer',

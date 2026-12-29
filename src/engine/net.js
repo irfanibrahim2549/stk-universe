@@ -13,7 +13,11 @@ export class NetClient {
     this.onStatusChange = onStatusChange;
 
     const params = new URLSearchParams(window.location.search);
-    this.url = params.get('ws') || window.STK_WS_URL || '';
+    const autoWs =
+      window.location.protocol === 'https:'
+        ? `wss://${window.location.host}/ws?room=stk-main-world`
+        : '';
+    this.url = params.get('ws') || window.STK_WS_URL || autoWs;
     if (this.url) {
       this.connect();
     }
