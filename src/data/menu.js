@@ -113,6 +113,91 @@ export const WARUNG_MENU = [
     accent: '#dcfce7',
     tag: 'Favorit',
   },
+  // === MINUMAN SACHET & RACIKAN KHAS WARKOP STK ===
+  {
+    id: 'goodday_capp',
+    name: 'Good Day Cappuccino (Panas/Es)',
+    category: 'Minuman',
+    price: 5000,
+    hunger: 4,
+    energy: 32,
+    mood: 24,
+    buff: { type: 'speed', label: 'Fokus Nugas +20%', duration: 45 },
+    desc: 'Sachet legendaris Warkop STK dengan taburan cokelat granule di atas foam lembut.',
+    color: '#78350f',
+    accent: '#fef3c7',
+    tag: 'Sachet Favorit',
+  },
+  {
+    id: 'goodday_freeze',
+    name: 'Good Day Freeze Mocafrio',
+    category: 'Minuman',
+    price: 6000,
+    hunger: 6,
+    energy: 30,
+    mood: 25,
+    buff: null,
+    desc: 'Kopi sachet rasa mocha dingin segar — wajib pesan bareng es batu jumbo!',
+    color: '#451a03',
+    accent: '#fed7aa',
+    tag: 'Dingin Segar',
+  },
+  {
+    id: 'pop_ice',
+    name: 'Pop Ice Blender (Cokelat / Taro / Berry)',
+    category: 'Minuman',
+    price: 5000,
+    hunger: 8,
+    energy: 22,
+    mood: 28,
+    buff: { type: 'mood', label: 'Mood Adem +', duration: 40 },
+    desc: 'Minuman sachet blender manis dingin favorit tongkrongan sore Warkop STK.',
+    color: '#a21caf',
+    accent: '#fae8ff',
+    tag: 'Sachet Hits',
+  },
+  {
+    id: 'extrajoss_susu',
+    name: 'Extra Joss Susu (Jossu)',
+    category: 'Minuman',
+    price: 6000,
+    hunger: 4,
+    energy: 46,
+    mood: 24,
+    buff: { type: 'speed', label: 'Stamina Begadang +30%', duration: 55 },
+    desc: 'Minuman energi sachet legendaris dicampur susu kental manis & es batu!',
+    color: '#ca8a04',
+    accent: '#fef08a',
+    tag: 'Obat Begadang',
+  },
+  {
+    id: 'nutrisari_jeruk',
+    name: 'Nutrisari Jeruk Peras Es',
+    category: 'Minuman',
+    price: 4000,
+    hunger: 3,
+    energy: 24,
+    mood: 20,
+    buff: null,
+    desc: 'Minuman sachet rasa jeruk peras segar penghilang dahaga siang bolong Surabaya.',
+    color: '#ea580c',
+    accent: '#ffedd5',
+    tag: 'Segar Hemat',
+  },
+  {
+    id: 'kapal_api_mix',
+    name: 'Kopi Kapal Api Mix Panas',
+    category: 'Minuman',
+    price: 4000,
+    hunger: 2,
+    energy: 34,
+    mood: 18,
+    buff: null,
+    desc: 'Kopi hitam sachet gula pas seduhan air mendidih — sederhana tapi mantap!',
+    color: '#18181b',
+    accent: '#fde68a',
+    tag: 'Klasik Warkop',
+  },
   // === MENU KHUSUS BAKUL MIE AYAM & PENYETAN (WARKOP STK CABANG KENJERAN) ===
   {
     id: 'mie_ayam_ori',
@@ -212,6 +297,12 @@ export function getFoodIconSvg(id) {
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 4.5c.6-.8.6-1.5 0-2.2M12 4.5c.6-.8.6-1.5 0-2.2"/></svg>`;
     case 'es_teh_jumbo':
     case 'es_milo':
+    case 'goodday_capp':
+    case 'goodday_freeze':
+    case 'pop_ice':
+    case 'extrajoss_susu':
+    case 'nutrisari_jeruk':
+    case 'kapal_api_mix':
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12l-1.5 14a1.5 1.5 0 0 1-1.5 1.3H9a1.5 1.5 0 0 1-1.5-1.3L6 6Z"/><path d="M13 6 15 2h3"/><rect x="9" y="10" width="3" height="3" rx="0.5"/><rect x="12.5" y="13.5" width="3" height="3" rx="0.5"/></svg>`;
     default:
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M9 5c0-1 1-1.5 1-2.5M13 5c0-1 1-1.5 1-2.5"/></svg>`;

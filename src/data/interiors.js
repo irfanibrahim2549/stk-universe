@@ -217,8 +217,10 @@ export const INTERIORS = {
       // Exit doorway mat back to Kampung STK
       { id: 'exit_warung', type: 'door_mat', x: 8.0, y: 12.1, radius: 0.35, collidable: false, interactable: true, label: 'Keluar ke Kampung STK', action: 'exit_interior', color: '#facc15' },
 
-      // Long Iconic Warkop STK Bar + Kopi Rentengan Wall + Kulkas + Speaker
+      // Long Iconic Warkop STK Bar + Order Hint + Barista Duty Spot + Kopi Rentengan Wall + Kulkas + Speaker
       { id: 'indoor_counter', type: 'indoor_counter', x: 7.8, y: 2.35, radius: 0.55, collidable: true, interactable: true, label: 'Pesan Menu Warkop STK (Pesen Sisan Mbayar!)', action: 'open_menu' },
+      { id: 'order_spot_stk', type: 'order_spot', x: 7.8, y: 3.75, radius: 0.45, collidable: false, interactable: true, label: 'Pesan Menu Warkop STK (Pesen Sisan Mbayar!)', action: 'open_menu' },
+      { id: 'barista_spot_indoor', type: 'barista_spot', x: 10.35, y: 2.35, radius: 0.4, collidable: false, interactable: true, label: 'Masuk Shift Barista STK (Layani Pembeli!)', action: 'start_barista' },
       { id: 'stk_sachet_wall', type: 'sachet_wall', x: 7.8, y: 0.85, radius: 0.3, collidable: false },
       { id: 'indoor_fridge', type: 'fridge', x: 3.6, y: 1.5, radius: 0.45, collidable: true },
       { id: 'stk_speaker', type: 'stk_speaker', x: 4.5, y: 1.5, radius: 0.35, collidable: true },
@@ -234,10 +236,9 @@ export const INTERIORS = {
       { id: 'pillar_4', type: 'stk_pillar', x: 10.6, y: 8.8, radius: 0.18, collidable: true },
 
       // === BUANYAK MEJA & BANGKU PANJANG RANGKA MERAH KHAS STK ===
-      // Row 1 (front of bar)
+      // Row 1 (front of bar — center kept open for Order Hint!)
       { id: 'stk_t1', type: 'stk_table', basket: '#2563eb', x: 2.3, y: 4.4, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
       { id: 'stk_t2', type: 'stk_table', basket: '#ec4899', x: 5.2, y: 4.2, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
-      { id: 'stk_t3', type: 'stk_table', basket: '#16a34a', x: 8.0, y: 4.4, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
       // Row 2
       { id: 'stk_t4', type: 'stk_table', basket: '#dc2626', x: 2.3, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
       { id: 'stk_t5', type: 'stk_table', basket: '#2563eb', x: 5.2, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
@@ -386,7 +387,7 @@ export const INTERIORS = {
         id: 'patron_fajar',
         name: 'Fajar',
         role: 'Anak Nobar STK',
-        x: 8.0, y: 3.7, homeX: 8.0, homeY: 3.7, facing: { x: 0, y: 1 },
+        x: 8.0, y: 8.7, homeX: 8.0, homeY: 8.7, facing: { x: 0, y: 1 },
         shirt: '#0284c7', pants: '#1e293b', skin: '#d9a47e', hair: '#1c1917', sitting: true, stationary: true, avatarColor: '#0284c7',
         ambientLines: ['Pesen sisan mbayar rek!', 'Nobar nanti malam pasti full!'],
         getDialogue() { return { text: 'Meja panjang rangka merahnya muat satu tongkrongan penuh!', choices: [{ label: 'Mantap!', action: 'close', primary: true }] }; },
@@ -503,11 +504,13 @@ export const INTERIORS = {
       // Exit doorway mat back to Jl. Kenjeran
       { id: 'exit_kenjeran', type: 'door_mat', x: 8.8, y: 11.2, radius: 0.4, collidable: false, interactable: true, label: 'Keluar ke Jl. Kenjeran (STK Cabang 2)', action: 'exit_interior', color: '#facc15' },
 
-      // === SISI KANAN DEPAN: BAR & KASIR WARKOP STK KENJERAN (sama seperti foto asli!) ===
+      // === SISI KANAN DEPAN: BAR & KASIR WARKOP STK KENJERAN (kulkas & speaker di belakang kasir, hint lega!) ===
       { id: 'kenj_counter', type: 'indoor_counter', x: 14.8, y: 8.6, radius: 0.55, collidable: true, interactable: true, label: 'Pesan Menu Warkop STK Kenjeran (Pesen Sisan Mbayar!)', action: 'open_menu' },
+      { id: 'order_spot_kenjeran', type: 'order_spot', x: 14.3, y: 10.1, radius: 0.45, collidable: false, interactable: true, label: 'Pesan Menu Warkop STK Kenjeran (Pesen Sisan Mbayar!)', action: 'open_menu' },
+      { id: 'barista_spot_kenj_indoor', type: 'barista_spot', x: 12.1, y: 9.0, radius: 0.4, collidable: false, interactable: true, label: 'Masuk Shift Barista STK Kenjeran (Layani Pembeli!)', action: 'start_barista' },
       { id: 'kenj_sachet_wall', type: 'sachet_wall', x: 16.4, y: 7.4, radius: 0.3, collidable: false },
-      { id: 'kenj_fridge', type: 'fridge', x: 16.5, y: 9.8, radius: 0.45, collidable: true },
-      { id: 'kenj_speaker', type: 'stk_speaker', x: 13.6, y: 10.2, radius: 0.35, collidable: true },
+      { id: 'kenj_fridge', type: 'fridge', x: 15.2, y: 7.0, radius: 0.45, collidable: true },
+      { id: 'kenj_speaker', type: 'stk_speaker', x: 16.7, y: 7.4, radius: 0.35, collidable: true },
       { id: 'kenj_galon', type: 'galon', x: 16.2, y: 6.4, radius: 0.3, collidable: true },
 
       // === SISI BELAKANG TENGAH: BAKUL MIE AYAM & WARUNG PENYETAN ===
@@ -539,10 +542,9 @@ export const INTERIORS = {
       { id: 'kenj_t4', type: 'stk_table', basket: '#dc2626', x: 5.2, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
       { id: 'kenj_t5', type: 'stk_table', basket: '#2563eb', x: 7.6, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
       { id: 'kenj_t6', type: 'stk_table', basket: '#ec4899', x: 10.6, y: 6.8, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
-      // Baris depan
+      // Baris depan (area depan kasir dibersihkan untuk area Pesan!)
       { id: 'kenj_t7', type: 'stk_table', basket: '#16a34a', x: 5.2, y: 9.0, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
       { id: 'kenj_t8', type: 'stk_table', basket: '#dc2626', x: 7.6, y: 9.0, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
-      { id: 'kenj_t9', type: 'stk_table', basket: '#2563eb', x: 11.2, y: 9.0, radius: 0.42, collidable: true, interactable: true, label: 'Duduk / Makan di Meja STK Kenjeran', action: 'eat_or_sit', seatOffset: { x: 0, y: 0.72 } },
 
       // === 2 MEJA STK PLAYBOX DI POJOK BELAKANG KANAN ===
       {
@@ -914,7 +916,7 @@ export const INTERIORS = {
     ambientBg: '#1c140d',
     tint: { r: 28, g: 18, b: 8, a: 0.16, lamp: 0.85 },
     spawn: { x: 3.8, y: 6.5 },
-    exitTo: { x: 15.5, y: 10.1 },
+    exitTo: { x: 15.8, y: 6.4 },
     decorations: [
       { kind: 'poster_stk', wall: 'left', pos: 3.8, z: 38, title: 'JADWAL RONDA', sub: 'RT 04 • Aman Jaya' },
       { kind: 'window_warm', wall: 'right', pos: 3.8, z: 36 },

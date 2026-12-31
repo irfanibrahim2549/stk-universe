@@ -610,29 +610,62 @@
       </div>
     </div>
 
-    <!-- BARISTA STK MINI-GAME OVERLAY -->
-    <div id="barista-overlay" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Barista Warung STK">
-      <div class="modal-sheet barista-sheet">
+    <!-- BARISTA STK POV CUSTOMER-SERVING MINI-GAME -->
+    <div id="barista-overlay" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Barista Warung STK POV">
+      <div class="modal-sheet barista-sheet barista-pov-sheet">
         <div class="modal-head">
           <div>
-            <span class="modal-eyebrow">DI BELAKANG BAR · WARUNG STK</span>
-            <h2>Shift Barista Bang Dimas</h2>
+            <span class="modal-eyebrow">POV BARISTA · DI BELAKANG BAR WARKOP STK</span>
+            <h2>Layani Pembeli Warkop STK</h2>
           </div>
           <button id="btn-barista-exit" type="button" class="modal-close" aria-label="Tutup Barista">×</button>
         </div>
+
         <div class="barista-stats">
-          <div class="barista-stat"><span>WAKTU</span><strong id="ba-timer" class="tabular">30d</strong></div>
-          <div class="barista-stat"><span>PESANAN</span><strong id="ba-served" class="tabular">0</strong></div>
+          <div class="barista-stat"><span>WAKTU</span><strong id="ba-timer" class="tabular">40d</strong></div>
+          <div class="barista-stat"><span>DILAYANI</span><strong id="ba-served" class="tabular">0</strong></div>
           <div class="barista-stat"><span>TIP</span><strong id="ba-earned" class="tabular">Rp 0</strong></div>
         </div>
-        <div class="barista-order-card">
-          <span id="ba-order-icon" class="barista-order-icon">☕</span>
-          <div>
-            <span class="barista-order-label">PESANAN PELANGGAN:</span>
-            <strong id="ba-order-name">Kopi Hitam Racik STK</strong>
+
+        <!-- First-Person POV Warkop STK Counter Stage -->
+        <div class="barista-pov-stage">
+          <div class="ba-sachet-rack" aria-hidden="true">
+            <span class="ba-sachet" style="background:#dc2626"></span>
+            <span class="ba-sachet" style="background:#facc15"></span>
+            <span class="ba-sachet" style="background:#16a34a"></span>
+            <span class="ba-sachet" style="background:#a21caf"></span>
+            <span class="ba-sachet" style="background:#ea580c"></span>
+            <span class="ba-sachet" style="background:#0284c7"></span>
+            <span class="ba-sachet" style="background:#f59e0b"></span>
+            <span class="ba-sachet" style="background:#78350f"></span>
+          </div>
+
+          <div class="ba-customer-area">
+            <div class="ba-customer-bubble">
+              <div class="ba-bubble-line" id="ba-customer-line">Pesen sisan mbayar!</div>
+              <div class="ba-bubble-order">
+                <span id="ba-order-icon" class="barista-order-icon">☕</span>
+                <strong id="ba-order-name">Es Teh Jumbo</strong>
+              </div>
+            </div>
+            <div class="ba-customer-avatar-wrap">
+              <div id="ba-customer-avatar" class="ba-customer-avatar">🧑</div>
+              <div class="ba-customer-tag">
+                <span id="ba-customer-name">Mas Doni</span>
+                <small id="ba-customer-role">Driver Ojol</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="ba-counter-top">
+            <span id="ba-feedback" class="ba-feedback">Pilih minuman/makanan sesuai pesanan!</span>
+          </div>
+          <div class="ba-counter-front">
+            <span>"STK" • PESEN SISAN MBAYAR</span>
           </div>
         </div>
-        <div id="barista-buttons" class="barista-grid"></div>
+
+        <div id="barista-buttons" class="barista-grid barista-pov-grid"></div>
       </div>
     </div>
 
@@ -692,21 +725,62 @@
     <!-- TOAST NOTIFICATIONS -->
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-    <!-- WELCOME OVERLAY (Over Live Animated Warung STK World!) -->
+    <!-- SIMPLE ONBOARDING & CHARACTER CREATOR (First Visit Only!) -->
     <div id="welcome-overlay" class="welcome-overlay">
-      <div class="welcome-card">
-        <div class="welcome-tag">2.5D ISOMETRIC OPEN WORLD</div>
-        <h1>WARUNG STK</h1>
-        <p class="welcome-lead">
-          Jelajahi suasana hangat Kampung STK dari pagi cerah, senja golden hour, sampai malam penuh lampu bohlam. Ngobrol dengan warga, pesan kuliner andalan Bang Dimas, duduk di lesehan, dan elus kucing Oyen!
-        </p>
-        <div class="welcome-highlights">
-          <div><strong>Eksplorasi Bebas</strong><span>Warung, Pos Ronda, Mushola, Bengkel &amp; Taman Koi</span></div>
-          <div><strong>Waktu Dinamis</strong><span>Transisi Pagi–Siang–Sore–Malam &amp; pencahayaan hidup</span></div>
-          <div><strong>Kuliner &amp; Warga</strong><span>7 menu Warung STK, 8 karakter &amp; misi ringan</span></div>
+      <div class="welcome-card welcome-creator-card">
+        <div class="welcome-tag">WARUNG STK · SURABAYA</div>
+        <h1 class="welcome-title-sm">Bikin Karaktermu</h1>
+
+        <div class="creator-layout">
+          <div class="creator-preview-box">
+            <svg id="char-preview-svg" viewBox="0 0 120 140" class="char-preview-svg" aria-label="Preview Karakter">
+              <ellipse cx="60" cy="124" rx="28" ry="9" fill="rgba(249,115,22,0.28)" stroke="#f97316" stroke-width="2" />
+              <ellipse cx="60" cy="124" rx="22" ry="7" fill="rgba(15,23,42,0.4)" />
+              <rect id="pv-leg-l" x="49" y="96" width="9" height="24" rx="4.5" fill="#1e293b" />
+              <rect id="pv-leg-r" x="62" y="96" width="9" height="24" rx="4.5" fill="#1e293b" />
+              <rect id="pv-shirt" x="44" y="58" width="32" height="42" rx="10" fill="#f97316" />
+              <rect id="pv-arm-l" x="34" y="62" width="9" height="28" rx="4.5" fill="#deb089" />
+              <rect id="pv-arm-r" x="77" y="62" width="9" height="28" rx="4.5" fill="#deb089" />
+              <circle id="pv-head" cx="60" cy="43" r="16" fill="#deb089" />
+              <g id="pv-hair-layer"></g>
+              <circle cx="54.5" cy="46" r="2.3" fill="#18181b" />
+              <circle cx="65.5" cy="46" r="2.3" fill="#18181b" />
+            </svg>
+            <div id="pv-name-label" class="pv-name-label">Nama Kamu</div>
+          </div>
+
+          <div class="creator-controls">
+            <label class="creator-field">
+              <span>Nama (Wajib)</span>
+              <input id="input-player-name" type="text" maxlength="16" placeholder="Ketik namamu..." autocomplete="off" />
+            </label>
+            <div id="name-error-msg" class="creator-error is-hidden">Isi namamu dulu ya!</div>
+
+            <div class="creator-group">
+              <span>Model Rambut</span>
+              <div id="swatches-hair-style" class="creator-pills"></div>
+            </div>
+            <div class="creator-group">
+              <span>Warna Rambut</span>
+              <div id="swatches-hair" class="creator-swatches"></div>
+            </div>
+            <div class="creator-group">
+              <span>Warna Kulit</span>
+              <div id="swatches-skin" class="creator-swatches"></div>
+            </div>
+            <div class="creator-group">
+              <span>Baju</span>
+              <div id="swatches-shirt" class="creator-swatches"></div>
+            </div>
+            <div class="creator-group">
+              <span>Celana</span>
+              <div id="swatches-pants" class="creator-swatches"></div>
+            </div>
+          </div>
         </div>
+
         <button id="btn-start-explore" type="button" class="btn-hero">
-          Mulai Jelajah Warung STK
+          Masuk Warung STK →
         </button>
       </div>
     </div>

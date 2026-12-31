@@ -14,6 +14,7 @@ import { TetrisGame } from './engine/tetris.js';
 import { BilliardGame } from './engine/billiard.js';
 import { DragRaceEngine } from './engine/race.js';
 import { BaristaGame, BARISTA_RECIPES } from './engine/barista.js';
+import { OrderPovScreen } from './engine/orderPov.js';
 import { NetClient } from './engine/net.js';
 import { HudManager } from './ui/hud.js';
 
@@ -364,9 +365,15 @@ function getBeltRank(wins = state.fightWins || 0) {
 function saveGame() {
   try {
     const payload = {
+      profileDone: Boolean(state.profileDone),
+      name: state.player.name,
+      hair: state.player.hair,
+      hairStyle: state.player.hairStyle || 'classic',
+      skin: state.player.skin,
+      shirt: state.player.shirt,
+      pants: state.player.pants,
       money: state.money,
       fightWins: state.fightWins || 0,
-      shirt: state.player.shirt,
       weather: state.weather,
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -383,12 +390,144 @@ function loadSave() {
     if (typeof data.money === 'number' && Number.isFinite(data.money)) state.money = Math.max(0, data.money);
     if (typeof data.fightWins === 'number' && data.fightWins >= 0) state.fightWins = data.fightWins;
     if (typeof data.shirt === 'string' && data.shirt.startsWith('#')) state.player.shirt = data.shirt;
+    if (typeof data.hair === 'string' && data.hair.startsWith('#')) state.player.hair = data.hair;
+    if (['classic', 'spiky', 'long', 'bun', 'curly', 'peci'].includes(data.hairStyle)) state.player.hairStyle = data.hairStyle;
+    if (typeof data.skin === 'string' && data.skin.startsWith('#')) state.player.skin = data.skin;
+    if (typeof data.pants === 'string' && data.pants.startsWith('#')) state.player.pants = data.pants;
+    if (typeof data.name === 'string' && data.name.trim()) state.player.name = data.name.trim().slice(0, 16);
+    if (data.profileDone && state.player.name && state.player.name !== 'Kamu') state.profileDone = true;
     if (['cerah', 'mendung', 'hujan'].includes(data.weather)) state.weather = data.weather;
   } catch {
     // ignore corrupted save
   }
 }
 loadSave();
+
+// === UNIQUE CHARACTER CREATOR SWATCHES (First Visit Onboarding) ===
+const CREATOR_OPTIONS = {
+  hair: [
+    { label: 'Hitam Legam', color: '#1c1917' },
+    { label: 'Cokelat Kopi', color: '#5c3a21' },
+    { label: 'Pirang Bleaching', color: '#eab308' },
+    { label: 'Merah Marun', color: '#991b1b' },
+    { label: 'Biru Elektrik', color: '#0284c7' },
+    { label: 'Ungu Neon', color: '#9333ea' },
+    { label: 'Abu Perak', color: '#94a3b8' },
+    { label: 'Hijau Toska', color: '#0d9488' },
+  ],
+  skin: [
+    { label: 'Kuning Langsat', color: '#deb089' },
+    { label: 'Cerah', color: '#f1c7a6' },
+    { label: 'Sawo Matang', color: '#c68d65' },
+    { label: 'Cokelat Manis', color: '#a16b47' },
+    { label: 'Gelap Eksotis', color: '#6b4226' },
+    { label: 'Pucat', color: '#f7d8c4' },
+  ],
+  shirt: [
+    { label: 'Oranye STK', color: '#f97316' },
+    { label: 'Kuning Warkop', color: '#facc15' },
+    { label: 'Merah Berani', color: '#dc2626' },
+    { label: 'Biru Laut', color: '#0284c7' },
+    { label: 'Hijau Ojol', color: '#16a34a' },
+    { label: 'Ungu Galaksi', color: '#7c3aed' },
+    { label: 'Pink Pastel', color: '#ec4899' },
+    { label: 'Hitam Elegan', color: '#18181b' },
+  ],
+  pants: [
+    { label: 'Slate', color: '#1e293b' },
+    { label: 'Jeans Biru', color: '#1d4ed8' },
+    { label: 'Hitam', color: '#09090b' },
+    { label: 'Khaki', color: '#92400e' },
+    { label: 'Army', color: '#3f6212' },
+    { label: 'Marun', color: '#7f1d1d' },
+  ],
+};
+
+const HAIR_STYLES = [
+  { id: 'classic', label: 'Klasik' },
+  { id: 'spiky', label: 'Jabrik' },
+  { id: 'long', label: 'Panjang' },
+  { id: 'bun', label: 'Cepol' },
+  { id: 'curly', label: 'Kribo' },
+  { id: 'peci', label: 'Peci' },
+];
+
+function updateCharacterPreview() {
+  const setFill = (id, col) => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('fill', col);
+  };
+  const hCol = state.player.hair || '#1c1917';
+  const hStyle = state.player.hairStyle || 'classic';
+  const hLayer = document.getElementById('pv-hair-layer');
+  if (hLayer) {
+    if (hStyle === 'spiky') {
+      hLayer.innerHTML = `<polygon points="43,43 44,27 52,32 58,20 64,31 70,22 76,32 77,43" fill="${hCol}"/>`;
+    } else if (hStyle === 'long') {
+      hLayer.innerHTML = `<rect x="41" y="37" width="8" height="32" rx="4" fill="${hCol}"/><rect x="71" y="37" width="8" height="32" rx="4" fill="${hCol}"/><path d="M43,42 A17,17 0 0,1 77,42 Z" fill="${hCol}"/>`;
+    } else if (hStyle === 'bun') {
+      hLayer.innerHTML = `<circle cx="60" cy="23" r="8.5" fill="${hCol}"/><path d="M43.5,42 A16.6,16.6 0 0,1 76.5,42 Z" fill="${hCol}"/>`;
+    } else if (hStyle === 'curly') {
+      hLayer.innerHTML = `<circle cx="48" cy="35" r="8.5" fill="${hCol}"/><circle cx="55" cy="29" r="9" fill="${hCol}"/><circle cx="64" cy="29" r="9" fill="${hCol}"/><circle cx="71" cy="35" r="8.5" fill="${hCol}"/><circle cx="45" cy="41" r="6.5" fill="${hCol}"/><circle cx="75" cy="41" r="6.5" fill="${hCol}"/>`;
+    } else if (hStyle === 'peci') {
+      hLayer.innerHTML = `<rect x="43" y="25" width="34" height="16" rx="4" fill="${hCol}"/><rect x="44" y="38.5" width="32" height="3" fill="#facc15"/>`;
+    } else {
+      hLayer.innerHTML = `<path d="M43.5,42 A16.6,16.6 0 0,1 76.5,42 Z" fill="${hCol}"/>`;
+    }
+  }
+  setFill('pv-head', state.player.skin);
+  setFill('pv-arm-l', state.player.skin);
+  setFill('pv-arm-r', state.player.skin);
+  setFill('pv-shirt', state.player.shirt);
+  setFill('pv-leg-l', state.player.pants);
+  setFill('pv-leg-r', state.player.pants);
+}
+
+function initCharacterCreator() {
+  // Returning players skip straight into gameplay!
+  if (state.profileDone) {
+    state.started = true;
+    document.getElementById('welcome-overlay')?.classList.add('is-hidden');
+    return;
+  }
+  const styleWrap = document.getElementById('swatches-hair-style');
+  if (styleWrap) {
+    styleWrap.innerHTML = '';
+    if (!state.player.hairStyle) state.player.hairStyle = 'classic';
+    HAIR_STYLES.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `creator-pill ${state.player.hairStyle === st.id ? 'is-active' : ''}`;
+      btn.textContent = st.label;
+      btn.addEventListener('click', () => {
+        state.player.hairStyle = st.id;
+        styleWrap.querySelectorAll('.creator-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateCharacterPreview();
+      });
+      styleWrap.appendChild(btn);
+    });
+  }
+  ['hair', 'skin', 'shirt', 'pants'].forEach((part) => {
+    const wrap = document.getElementById(`swatches-${part}`);
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    CREATOR_OPTIONS[part].forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `creator-swatch ${state.player[part] === opt.color ? 'is-active' : ''}`;
+      btn.style.background = opt.color;
+      btn.title = opt.label;
+      btn.addEventListener('click', () => {
+        state.player[part] = opt.color;
+        wrap.querySelectorAll('.creator-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateCharacterPreview();
+      });
+      wrap.appendChild(btn);
+    });
+  });
+  updateCharacterPreview();
+}
+initCharacterCreator();
 
 const PHONE_OUTFITS = [
   { label: 'Oranye STK', color: '#f97316' },
@@ -641,23 +780,84 @@ function exitDragRace() {
 
 const barista = new BaristaGame(
   sound,
-  (data) => hud.updateBarista(data),
-  (served, earned) => {
-    state.money += earned;
-    state.player.mood = clamp(state.player.mood + 25, 0, 100);
+  (servedCustomers, servedItems, earned, penaltyTotal) => {
+    state.barista = null;
+    canvas.style.cursor = 'default';
+    document.body.classList.remove('is-barista');
+    state.money = Math.max(0, state.money + earned);
+    state.player.mood = clamp(state.player.mood + (earned >= 0 ? 22 : -8), 0, 100);
     saveGame();
-    hud.closeBarista();
-    hud.showToast(`Shift Barista selesai! ${served} pesanan diracik · Tip +${formatRupiah(earned)}`, 'success');
+    if (earned >= 0) {
+      hud.showToast(`Shift Barista selesai! ${servedCustomers} pembeli (${servedItems} menu) · Bersih +${formatRupiah(earned)}`, 'success');
+    } else {
+      hud.showToast(`Shift selesai! Ganti rugi ${formatRupiah(Math.abs(earned))} (total salah -${formatRupiah(penaltyTotal)})`, 'warn');
+    }
   }
 );
 
 function startBaristaGame() {
   cancelActivity(false);
+  hud.closeAllModals();
   state.keys.clear();
   state.moveTarget = null;
   state.pendingInteract = null;
-  hud.openBarista(BARISTA_RECIPES);
+  state.barista = barista;
+  document.body.classList.add('is-barista');
   barista.start();
+}
+
+const RECIPE_TO_ITEM = {
+  es_teh: 'es_teh_jumbo',
+  kopi_hitam: 'kopi_hitam_stk',
+  goodday: 'goodday_capp',
+  pop_ice: 'pop_ice',
+  jossu: 'extrajoss_susu',
+  nutrisari: 'nutrisari_jeruk',
+  kapal_api: 'kapal_api_mix',
+  indomie: 'indomie_stk',
+};
+
+const orderPov = new OrderPovScreen(
+  sound,
+  (recipe) => {
+    if (state.money < recipe.price) {
+      sound.playClick();
+      return false;
+    }
+    state.money -= recipe.price;
+    const mapped = getMenuItem(RECIPE_TO_ITEM[recipe.id]);
+    state.inventory.push(
+      mapped || {
+        id: recipe.id,
+        name: recipe.name,
+        category: 'Minuman',
+        price: recipe.price,
+        hunger: recipe.id === 'indomie' ? 46 : 6,
+        energy: 28,
+        mood: 24,
+        buff: null,
+        desc: 'Pesanan Warkop STK',
+      }
+    );
+    sound.playCoin();
+    saveGame();
+    hud.updateHud(state);
+    return true;
+  },
+  () => {
+    state.orderPov = null;
+    canvas.style.cursor = 'default';
+  }
+);
+
+function openOrderPov() {
+  cancelActivity(false);
+  hud.closeAllModals();
+  state.keys.clear();
+  state.moveTarget = null;
+  state.pendingInteract = null;
+  state.orderPov = orderPov;
+  orderPov.start(state);
 }
 
 function restoreGofoodOutfit() {
@@ -929,13 +1129,18 @@ document.querySelectorAll('[data-t-act]').forEach((btn) => {
 });
 
 const hud = new HudManager({
-  onStartGame() {
+  onStartGame(chosenName = '') {
+    if (chosenName) {
+      state.player.name = chosenName.slice(0, 16);
+      state.profileDone = true;
+      saveGame();
+    }
     state.started = true;
     sound.setEnabled(true);
     state.soundEnabled = true;
     sound.playClick();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    hud.showToast('Selamat datang! Masuk ke Warung STK, Mushola, Bengkel, atau Pos Ronda lewat pintu bercahaya!');
+    hud.showToast(`Selamat datang di Warung STK, ${state.player.name}!`);
   },
   onSetTime(hour) {
     state.gameHour = hour;
@@ -1271,7 +1476,7 @@ const hud = new HudManager({
       return;
     }
     if (action === 'open_menu') {
-      hud.openMenuModal(state);
+      openOrderPov();
       return;
     }
     if (action.startsWith('buy_')) {
@@ -1831,7 +2036,7 @@ function triggerInteraction(target) {
     exitInterior();
   } else if (p.action === 'open_menu') {
     sound.playClick();
-    hud.openMenuModal(state);
+    openOrderPov();
   } else if (p.action === 'open_mie_ayam') {
     sound.playClick();
     hud.openDialogue(
@@ -2440,7 +2645,7 @@ function triggerInteraction(target) {
     sound.playClick();
     hud.openBulletinModal(state);
   } else if (p.action === 'kentongan') {
-    sound.playKentongan();
+    sound.playKentongan(true);
     spawnFloatingText(p.x, p.y, 'TOK! TOK! TOK!', '#fde047');
     if (state.timePhase === 'malam' && state.quests.ronda_night.status !== 'done') {
       state.quests.ronda_night.status = 'done';
@@ -2539,6 +2744,22 @@ window.addEventListener('keydown', (e) => {
       return;
     }
     tetris.handleKeyDown(e);
+    return;
+  }
+
+  if (orderPov.active) {
+    if (e.key === 'Escape') {
+      orderPov.stop(state);
+      state.orderPov = null;
+      canvas.style.cursor = 'default';
+    }
+    return;
+  }
+
+  if (barista.active) {
+    if (e.key === 'Escape') {
+      barista.exitGame();
+    }
     return;
   }
 
@@ -2675,6 +2896,22 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('keyup', (e) => {
+  if (orderPov.active) {
+    if (e.key === 'Escape') {
+      orderPov.stop(state);
+      state.orderPov = null;
+      canvas.style.cursor = 'default';
+    }
+    return;
+  }
+
+  if (barista.active) {
+    if (e.key === 'Escape') {
+      barista.exitGame();
+    }
+    return;
+  }
+
   if (futsal.active) {
     futsal.handleKeyUp(e);
     return;
@@ -2713,6 +2950,16 @@ function screenToWorldPoint(clientX, clientY) {
 let isPointerDown = false;
 
 canvas.addEventListener('pointerdown', (e) => {
+  if (orderPov.active) {
+    const rect = canvas.getBoundingClientRect();
+    orderPov.handleClick(e.clientX - rect.left, e.clientY - rect.top, state);
+    return;
+  }
+  if (barista.active) {
+    const rect = canvas.getBoundingClientRect();
+    barista.handleClick(e.clientX - rect.left, e.clientY - rect.top);
+    return;
+  }
   if (billiard.active) {
     const rect = canvas.getBoundingClientRect();
     const fit = Math.min(rect.width / 1000, rect.height / 580);
@@ -2777,6 +3024,16 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if (orderPov.active) {
+    const rect = canvas.getBoundingClientRect();
+    canvas.style.cursor = orderPov.handlePointerMove(e.clientX - rect.left, e.clientY - rect.top);
+    return;
+  }
+  if (barista.active) {
+    const rect = canvas.getBoundingClientRect();
+    canvas.style.cursor = barista.handlePointerMove(e.clientX - rect.left, e.clientY - rect.top);
+    return;
+  }
   if (billiard.active) {
     const rect = canvas.getBoundingClientRect();
     const fit = Math.min(rect.width / 1000, rect.height / 580);
@@ -2818,6 +3075,18 @@ let hudSyncTimer = 0;
 
 function update(dt) {
   state.time += dt;
+
+  // Full-Screen First-Person POV Order Mode!
+  if (orderPov.active) {
+    orderPov.update(dt);
+    return;
+  }
+
+  // Full-Screen First-Person POV Barista Mode!
+  if (barista.active) {
+    barista.update(dt);
+    return;
+  }
 
   // 5v5 Real-Time Arcade Futsal Mode!
   if (futsal.active) {
@@ -3031,6 +3300,7 @@ function update(dt) {
     const vy = ny * speed * dt;
 
     let moved = false;
+    const stepLen = speed * dt;
     if (isWalkable(state.player.x + vx, state.player.y, state.player.x, state.player.y)) {
       state.player.x += vx;
       moved = true;
@@ -3040,17 +3310,31 @@ function update(dt) {
       moved = true;
     }
     if (!moved) {
-      const sx = -ny * speed * dt * 0.7;
-      const sy = nx * speed * dt * 0.7;
-      if (isWalkable(state.player.x + sx, state.player.y + sy, state.player.x, state.player.y)) {
-        state.player.x += sx;
-        state.player.y += sy;
-        moved = true;
-      } else if (isWalkable(state.player.x - sx, state.player.y - sy, state.player.x, state.player.y)) {
-        state.player.x -= sx;
-        state.player.y -= sy;
-        moved = true;
+      // Smooth multi-angle obstacle avoidance so click-to-move walks AROUND buildings/props!
+      const baseAngle = Math.atan2(ny, nx);
+      const preferredSign = state.steerDir || 1;
+      const offsets = [0.55, 1.05, 1.57, 2.1, 2.55]; // ~31°, 60°, 90°, 120°, 146°
+      for (const ang of offsets) {
+        const signs = [preferredSign, -preferredSign];
+        for (const sgn of signs) {
+          const testAng = baseAngle + ang * sgn;
+          const sx = Math.cos(testAng) * stepLen * 0.92;
+          const sy = Math.sin(testAng) * stepLen * 0.92;
+          if (isWalkable(state.player.x + sx, state.player.y + sy, state.player.x, state.player.y)) {
+            state.player.x += sx;
+            state.player.y += sy;
+            state.steerDir = sgn;
+            state.steerStuckTimer = 0;
+            moved = true;
+            break;
+          }
+        }
+        if (moved) break;
       }
+    } else {
+      // Clear steering bias once walking straight freely toward target
+      state.steerDir = 0;
+      state.steerStuckTimer = 0;
     }
 
     state.player.facing = { x: nx, y: ny };
@@ -3088,8 +3372,13 @@ function update(dt) {
         sound.playFootstep(surface);
       }
     } else if (state.moveTarget && !isPointerDown) {
-      state.moveTarget = null;
-      state.pendingInteract = null;
+      state.steerStuckTimer = (state.steerStuckTimer || 0) + dt;
+      if (state.steerStuckTimer > 0.9) {
+        state.moveTarget = null;
+        state.pendingInteract = null;
+        state.steerDir = 0;
+        state.steerStuckTimer = 0;
+      }
     }
   } else {
     state.player.isMoving = false;

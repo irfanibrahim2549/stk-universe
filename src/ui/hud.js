@@ -100,6 +100,11 @@ export class HudManager {
     this.elBaEarned = document.getElementById('ba-earned');
     this.elBaOrderIcon = document.getElementById('ba-order-icon');
     this.elBaOrderName = document.getElementById('ba-order-name');
+    this.elBaCustomerAvatar = document.getElementById('ba-customer-avatar');
+    this.elBaCustomerName = document.getElementById('ba-customer-name');
+    this.elBaCustomerRole = document.getElementById('ba-customer-role');
+    this.elBaCustomerLine = document.getElementById('ba-customer-line');
+    this.elBaFeedback = document.getElementById('ba-feedback');
     this.elBaButtons = document.getElementById('barista-buttons');
 
     this.elPhoneOverlay = document.getElementById('phone-overlay');
@@ -136,9 +141,34 @@ export class HudManager {
   }
 
   bindControls() {
-    document.getElementById('btn-start-explore').addEventListener('click', () => {
+    const startBtn = document.getElementById('btn-start-explore');
+    const nameInput = document.getElementById('input-player-name');
+    const nameErr = document.getElementById('name-error-msg');
+    const pvName = document.getElementById('pv-name-label');
+
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        const val = nameInput.value.trim();
+        if (pvName) pvName.textContent = val || 'Nama Kamu';
+        if (val && nameErr) nameErr.classList.add('is-hidden');
+      });
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startBtn.click();
+        }
+      });
+    }
+
+    startBtn.addEventListener('click', () => {
+      const val = nameInput ? nameInput.value.trim() : '';
+      if (nameInput && !val) {
+        nameErr?.classList.remove('is-hidden');
+        nameInput.focus();
+        return;
+      }
       this.elWelcome.classList.add('is-hidden');
-      this.cb.onStartGame();
+      this.cb.onStartGame(val);
     });
 
     // Time presets
@@ -542,7 +572,12 @@ export class HudManager {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'barista-btn';
-      btn.innerHTML = `<span style="font-size:20px">${r.icon}</span><span>${r.name}</span>`;
+      btn.style.flexDirection = 'column';
+      btn.style.textAlign = 'center';
+      btn.style.justifyContent = 'center';
+      btn.style.gap = '4px';
+      btn.style.padding = '9px 6px';
+      btn.innerHTML = `<span style="font-size:22px">${r.icon}</span><span style="font-size:11px;line-height:1.15">${r.short || r.name}</span>`;
       btn.addEventListener('click', () => this.cb.onBaristaServe(r.id));
       this.elBaButtons.appendChild(btn);
     });
@@ -557,6 +592,19 @@ export class HudManager {
     if (data.order) {
       if (this.elBaOrderIcon) this.elBaOrderIcon.textContent = data.order.icon;
       if (this.elBaOrderName) this.elBaOrderName.textContent = data.order.name;
+    }
+    if (data.customer) {
+      if (this.elBaCustomerAvatar) {
+        this.elBaCustomerAvatar.textContent = data.customer.avatar;
+        this.elBaCustomerAvatar.style.background = data.customer.shirt;
+      }
+      if (this.elBaCustomerName) this.elBaCustomerName.textContent = data.customer.name;
+      if (this.elBaCustomerRole) this.elBaCustomerRole.textContent = data.customer.role;
+      if (this.elBaCustomerLine) this.elBaCustomerLine.textContent = data.customer.line;
+    }
+    if (this.elBaFeedback) {
+      this.elBaFeedback.textContent = data.feedbackText || 'Pilih minuman/makanan sesuai pesanan!';
+      this.elBaFeedback.className = 'ba-feedback' + (data.feedback === 'ok' ? ' is-ok' : data.feedback === 'bad' ? ' is-bad' : '');
     }
   }
 

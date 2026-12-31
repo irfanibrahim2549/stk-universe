@@ -28,6 +28,44 @@ export class IsoRenderer {
     this.lightCanvas.height = Math.max(1, Math.floor(this.height * 0.5));
   }
 
+  // Lightweight pulsing emerald-green entrance/activity beacon with soft vertical linear-gradient beam
+  drawGreenBeacon(ctx, pos, rx, ry, time, beamH = 38, label = null) {
+    const pulse = 0.55 + 0.45 * Math.sin(time * 5.0);
+    const alphaGlow = 0.24 + pulse * 0.28;
+    ctx.save();
+
+    // Soft rising linear-gradient vertical glow column (no shadowBlur — entry-level friendly!)
+    const g = ctx.createLinearGradient(pos.x, pos.y, pos.x, pos.y - beamH);
+    g.addColorStop(0, `rgba(34, 197, 94, ${alphaGlow.toFixed(3)})`);
+    g.addColorStop(0.55, `rgba(74, 222, 128, ${(alphaGlow * 0.36).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(74, 222, 128, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y, rx * 0.92, ry * 0.92, 0, 0, Math.PI, false);
+    ctx.lineTo(pos.x - rx * 0.72, pos.y - beamH);
+    ctx.lineTo(pos.x + rx * 0.72, pos.y - beamH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pulsing green ground ring
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(34, 197, 94, ${(0.22 + pulse * 0.2).toFixed(3)})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(74, 222, 128, ${(0.65 + pulse * 0.35).toFixed(3)})`;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    if (label) {
+      ctx.fillStyle = '#f0fdf4';
+      ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, pos.x, pos.y + 0.5);
+    }
+    ctx.restore();
+  }
+
   // Helper: Draw a filled isometric diamond tile
   drawTileDiamond(ctx, sx, sy, fill, stroke = null) {
     ctx.beginPath();
@@ -179,6 +217,24 @@ export class IsoRenderer {
   render(state) {
     const { ctx, width, height, dpr } = this;
 
+    // Full-Screen First-Person POV Order Mode (shared menu + live multiplayer presence!)
+    if (state.orderPov && state.orderPov.active) {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      state.orderPov.render(ctx, width, height, state);
+      ctx.restore();
+      return;
+    }
+
+    // Full-Screen First-Person POV Barista Mode!
+    if (state.barista && state.barista.active) {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      state.barista.render(ctx, width, height);
+      ctx.restore();
+      return;
+    }
+
     // Real-Time 2D Arcade 8-Ball Billiard Mode!
     if (state.billiard && state.billiard.active) {
       ctx.save();
@@ -293,6 +349,7 @@ export class IsoRenderer {
 
     // 4. Collect all depth-sorted 2.5D drawable entities
     const drawList = [];
+    const doorBeacons = [];
 
     for (const b of map.buildings || []) {
       const bMinX = (b.x - (b.y + b.h)) * HALF_W;
@@ -317,6 +374,7 @@ export class IsoRenderer {
       if (p.collected) continue;
       if (p.type === 'etalase') continue; // Drawn as part of Warung STK
       if (!activeInterior && !isPointVisible(p.x, p.y, 170, 240, 140)) continue;
+      if (p.type === 'door_mat') doorBeacons.push(p);
       const bias =
         p.type === 'door_mat' || p.type === 'sajadah_spot' || p.type === 'cushion_mat' || p.type === 'ps_sofa'
           ? -0.45
@@ -385,6 +443,42 @@ export class IsoRenderer {
     drawList.sort((a, b) => a.depth - b.depth);
     for (const item of drawList) {
       item.draw();
+    }
+
+    // 4b. Draw simple entrance chevron arrow & soft rising linear-gradient glow ON TOP of buildings!
+    if (doorBeacons.length > 0) {
+      const pulse = 0.55 + 0.45 * Math.sin(time * 5.0);
+      const bob = Math.sin(time * 4.5) * 3;
+      for (const db of doorBeacons) {
+        const dp = worldToIso(db.x, db.y, 0);
+        const beamH = 34;
+        const ag = ctx.createLinearGradient(dp.x, dp.y, dp.x, dp.y - beamH);
+        ag.addColorStop(0, `rgba(34, 197, 94, ${(0.24 + pulse * 0.22).toFixed(3)})`);
+        ag.addColorStop(0.6, `rgba(74, 222, 128, ${(0.08 + pulse * 0.08).toFixed(3)})`);
+        ag.addColorStop(1, 'rgba(74, 222, 128, 0)');
+        ctx.save();
+        ctx.fillStyle = ag;
+        ctx.beginPath();
+        ctx.moveTo(dp.x - 16, dp.y);
+        ctx.lineTo(dp.x + 16, dp.y);
+        ctx.lineTo(dp.x + 11, dp.y - beamH);
+        ctx.lineTo(dp.x - 11, dp.y - beamH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Simple minimal green downward triangle pointer
+        ctx.fillStyle = '#4ade80';
+        ctx.strokeStyle = '#052e16';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dp.x, dp.y - 12 + bob);
+        ctx.lineTo(dp.x - 6, dp.y - 21 + bob);
+        ctx.lineTo(dp.x + 6, dp.y - 21 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // 5. Render world particles (steam, hearts, sparkles, fireflies)
@@ -796,25 +890,55 @@ export class IsoRenderer {
           ctx.stroke();
         }
 
-        // Road dashed line
+        // Road dashed line (auto-aligned to E-W or N-S lane direction!)
         if (t === TILE.ROAD_LINE) {
-          ctx.beginPath();
-          ctx.moveTo(p.x - 10, p.y + HALF_H - 5);
-          ctx.lineTo(p.x + 10, p.y + HALF_H + 5);
-          ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
-          ctx.lineWidth = 2.6;
-          ctx.stroke();
+          const isRoadTile = (tx, ty) => {
+            const v = tiles[ty]?.[tx];
+            return v === TILE.ROAD || v === TILE.ROAD_LINE || v === TILE.ZEBRA;
+          };
+          const ewLine = isRoadTile(x - 2, y) && isRoadTile(x + 2, y);
+          const nsLine = isRoadTile(x, y - 2) && isRoadTile(x, y + 2);
+          if (ewLine && !nsLine) {
+            // East-West lane (top-left -> bottom-right)
+            const a = worldToIso(x + 0.14, y + 0.5, 0);
+            const b = worldToIso(x + 0.86, y + 0.5, 0);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          } else if (nsLine && !ewLine) {
+            // North-South lane (top-right -> bottom-left)
+            const a = worldToIso(x + 0.5, y + 0.14, 0);
+            const b = worldToIso(x + 0.5, y + 0.86, 0);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
         }
 
-        // Zebra crossing stripes
+        // Zebra crossing stripes (continuous parallel bars aligned along the road!)
         if (t === TILE.ZEBRA) {
-          for (let s = -1; s <= 1; s++) {
+          const x0 = tiles[y]?.[x - 1] === TILE.ZEBRA ? x : x + 0.18;
+          const x1 = tiles[y]?.[x + 1] === TILE.ZEBRA ? x + 1 : x + 0.82;
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.84)';
+          for (const v0 of [0.16, 0.62]) {
+            const v1 = v0 + 0.24;
+            const c0 = worldToIso(x0, y + v0, 0);
+            const c1 = worldToIso(x1, y + v0, 0);
+            const c2 = worldToIso(x1, y + v1, 0);
+            const c3 = worldToIso(x0, y + v1, 0);
             ctx.beginPath();
-            ctx.moveTo(p.x - 10 + s * 8, p.y + HALF_H + 5 + s * 4);
-            ctx.lineTo(p.x + 6 + s * 8, p.y + HALF_H - 3 + s * 4);
-            ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
-            ctx.lineWidth = 3.2;
-            ctx.stroke();
+            ctx.moveTo(c0.x, c0.y);
+            ctx.lineTo(c1.x, c1.y);
+            ctx.lineTo(c2.x, c2.y);
+            ctx.lineTo(c3.x, c3.y);
+            ctx.closePath();
+            ctx.fill();
           }
         }
 
@@ -927,11 +1051,7 @@ export class IsoRenderer {
     ctx.fillStyle = `rgba(15, 23, 42, ${lighting.shadowAlpha})`;
     ctx.fill();
 
-    if (b.type === 'warung_stk') {
-      this.drawWarungSTK(ctx, b, time, lighting);
-      return;
-    }
-    if (b.type === 'warung_stk_kenjeran') {
+    if (b.type === 'warung_stk' || b.type === 'warung_stk_kenjeran') {
       this.drawWarungSTKKenjeran(ctx, b, time, lighting);
       return;
     }
@@ -1318,26 +1438,8 @@ export class IsoRenderer {
       }
     }
 
-    // 3. Right-Front Warung STK Counter / Bar (just like Photo 4!)
-    this.drawIsoBox(ctx, x + w - 2.6, y + h - 1.2, 2.2, 1.1, 0, 20, {
-      left: '#dc2626', right: '#b91c1c', top: '#facc15', outline: 'rgba(0,0,0,0.3)',
-    });
-    // Hanging kopi sachets above right counter
-    const sL = worldToIso(x + w - 2.4, y + h - 0.1, 46);
-    const sR = worldToIso(x + w - 0.6, y + h - 0.1, 46);
-    const sachetColors = ['#dc2626', '#facc15', '#16a34a', '#2563eb', '#f97316'];
-    for (let i = 0; i < 5; i++) {
-      const f = (i + 0.5) / 5;
-      const sx = sL.x + (sR.x - sL.x) * f;
-      const sy = sL.y + (sR.y - sL.y) * f;
-      ctx.fillStyle = sachetColors[i];
-      ctx.fillRect(sx - 2, sy, 4, 8);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(sx - 1.5, sy + 9, 3, 5);
-    }
-
-    // 4. Yellow Steel Support Pillars across the open front (matching Photo 2, 3, 4!)
-    const pillarXs = [x + 0.35, x + 3.2, x + 6.4, x + w - 0.35];
+    // 3. Yellow Steel Support Pillars across the open front (proportional to width, zero clipping!)
+    const pillarXs = [x + 0.35, x + w * 0.36, x + w * 0.66, x + w - 0.35];
     for (const px of pillarXs) {
       const pBot = worldToIso(px, y + h, 0);
       const pTop = worldToIso(px, y + h, zHeight - 10);
@@ -1355,9 +1457,9 @@ export class IsoRenderer {
       ctx.stroke();
     }
 
-    // Two grey stone hand-washing basins (wastafel) in front of center pillars (matching Photo 4!)
-    for (const wx of [x + 3.2, x + 6.4]) {
-      const wp = worldToIso(wx, y + h + 0.25, 0);
+    // Two grey stone hand-washing basins (wastafel) in front of inner pillars
+    for (const wx of [x + w * 0.36, x + w * 0.66]) {
+      const wp = worldToIso(wx, y + h + 0.28, 0);
       ctx.fillStyle = '#64748b';
       ctx.fillRect(wp.x - 3, wp.y - 14, 6, 14);
       ctx.fillStyle = '#94a3b8';
@@ -1430,7 +1532,7 @@ export class IsoRenderer {
     // White address text on red bar
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 6.5px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Jl. Kenjeran No. 329 Surabaya', 0, 8);
+    ctx.fillText(b.address || 'Jl. Kenjeran No. 329 Surabaya', 0, 8);
     ctx.restore();
 
     // 7. Bright white LED strip bulbs under the roof front (lightweight circles, no shadowBlur!)
@@ -1522,11 +1624,23 @@ export class IsoRenderer {
       });
     }
 
-    // Hanging glowing lantern in center
+    // Hanging glowing lantern in center (lightweight halo, zero shadowBlur!)
     const lp = worldToIso(x + w * 0.5, y + h * 0.5, zHeight - 12);
+    if (lighting.lampStrength > 0.1) {
+      const pulse = 1 + Math.sin(time * 3.5) * 0.06;
+      const r = 24 * pulse;
+      const lg = ctx.createRadialGradient(lp.x, lp.y, 1, lp.x, lp.y, r);
+      lg.addColorStop(0, `rgba(254, 240, 138, ${(0.82 * lighting.lampStrength).toFixed(2)})`);
+      lg.addColorStop(0.45, `rgba(251, 191, 36, ${(0.34 * lighting.lampStrength).toFixed(2)})`);
+      lg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lp.x, lp.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.beginPath();
     ctx.arc(lp.x, lp.y, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = lighting.lampStrength > 0.2 ? '#fde047' : '#fef3c7';
+    ctx.fillStyle = lighting.lampStrength > 0.2 ? '#fef08a' : '#fef3c7';
     ctx.fill();
 
     // Pitched Joglo-style roof
@@ -2747,19 +2861,7 @@ export class IsoRenderer {
       }
 
       case 'gofood_spot': {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 34, 16, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(22, 163, 74, 0.34)';
-        ctx.fill();
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🛵 GOFOOD STK', pos.x, pos.y + 3);
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 34, 16, time, 38, '🛵 GOFOOD STK');
         break;
       }
 
@@ -2774,117 +2876,37 @@ export class IsoRenderer {
       }
 
       case 'race_spot': {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 34, 16, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.3)';
-        ctx.fill();
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#fef08a';
-        ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🏁 DRAG RACE', pos.x, pos.y + 3);
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 34, 16, time, 40, '🏁 DRAG RACE');
         break;
       }
 
       case 'barista_spot': {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 24, 11, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
-        ctx.fill();
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 30, 13, time, 32, '☕ BARISTA');
+        break;
+      }
+
+      case 'order_spot': {
+        this.drawGreenBeacon(ctx, pos, 28, 12.5, time, 32, 'PESAN');
         break;
       }
 
       case 'futsal_court_spot': {
-        const pulse = 0.65 + 0.35 * Math.sin(time * 4.2);
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 44, 21, 0, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 197, 94, ${0.22 + pulse * 0.16})`;
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-        ctx.fillStyle = '#fef08a';
-        ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('⚽ FUTSAL 5v5', pos.x, pos.y + 3);
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 44, 21, time, 42, '⚽ FUTSAL 5v5');
         break;
       }
 
       case 'padel_court_spot': {
-        const pulse = 0.65 + 0.35 * Math.sin(time * 4.2);
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 40, 19, 0, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(190, 242, 100, ${0.2 + pulse * 0.16})`;
-        ctx.fill();
-        ctx.strokeStyle = '#bef264';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🎾 MAIN PADEL', pos.x, pos.y + 3);
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 40, 19, time, 40, '🎾 MAIN PADEL');
         break;
       }
 
       case 'psht_arena_spot': {
-        const pulse = 0.65 + 0.35 * Math.sin(time * 4.5);
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 38, 19, 0, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(250, 204, 21, ${0.18 + pulse * 0.16})`;
-        ctx.fill();
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        ctx.fillStyle = '#facc15';
-        ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('⚔ ARENA FIGHT PSHT', pos.x, pos.y + 3);
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 38, 19, time, 42, '⚔ ARENA FIGHT PSHT');
         break;
       }
 
       case 'door_mat': {
-        const pulse = 0.65 + 0.35 * Math.sin(time * 4.2);
-        const col = p.color || '#f97316';
-        // Glowing portal mat diamond
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y - 10);
-        ctx.lineTo(pos.x + 20, pos.y);
-        ctx.lineTo(pos.x, pos.y + 10);
-        ctx.lineTo(pos.x - 20, pos.y);
-        ctx.closePath();
-        ctx.fillStyle = this.hexWithAlpha(col, 0.32 + pulse * 0.25);
-        ctx.fill();
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Animated floating doorway marker arrow
-        const bob = Math.sin(time * 4.5) * 3;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y - 22 + bob);
-        ctx.lineTo(pos.x - 6, pos.y - 14 + bob);
-        ctx.lineTo(pos.x + 6, pos.y - 14 + bob);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        this.drawGreenBeacon(ctx, pos, 21, 10, time, 18, null);
         break;
       }
 
@@ -4092,11 +4114,56 @@ export class IsoRenderer {
     ctx.arc(0, -30.5 - bob + sitDrop, 7.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hair cap
+    // Hair style (supports 6 selectable models!)
+    const hStyle = entity.hairStyle || 'classic';
+    const hy = -32.2 - bob + sitDrop;
     ctx.fillStyle = entity.hair || '#1c1917';
-    ctx.beginPath();
-    ctx.arc(0, -32.2 - bob + sitDrop, 7.7, Math.PI * 0.92, Math.PI * 2.08);
-    ctx.fill();
+    if (hStyle === 'spiky') {
+      ctx.beginPath();
+      ctx.moveTo(-7.8, hy + 1.5);
+      ctx.lineTo(-7.5, hy - 5.5);
+      ctx.lineTo(-3.5, hy - 3.5);
+      ctx.lineTo(-1.2, hy - 8.5);
+      ctx.lineTo(1.8, hy - 3.8);
+      ctx.lineTo(4.6, hy - 7.8);
+      ctx.lineTo(7.4, hy - 3.2);
+      ctx.lineTo(8.0, hy + 1.5);
+      ctx.closePath();
+      ctx.fill();
+    } else if (hStyle === 'long') {
+      // Side locks flowing down past shoulders
+      this.roundRect(ctx, -8.5, hy - 1, 3.6, 15, 1.8);
+      ctx.fill();
+      this.roundRect(ctx, 4.9, hy - 1, 3.6, 15, 1.8);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, hy, 7.9, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.fill();
+    } else if (hStyle === 'bun') {
+      ctx.beginPath();
+      ctx.arc(0, hy - 7.5, 4.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, hy, 7.8, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.fill();
+    } else if (hStyle === 'curly') {
+      const puffs = [[-5.6, -2.5, 4.1], [-2.5, -5.4, 4.3], [1.2, -5.6, 4.3], [4.8, -3.5, 4.0], [-6.6, 0.5, 3.2], [6.4, 0.2, 3.2]];
+      for (const [px, py, pr] of puffs) {
+        ctx.beginPath();
+        ctx.arc(px, hy + py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (hStyle === 'peci') {
+      // Classic Surabaya warkop peci / kopiah!
+      this.roundRect(ctx, -7.8, hy - 6.8, 15.6, 7.2, 1.8);
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-7.4, hy - 0.6, 14.8, 1.4);
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, hy, 7.7, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.fill();
+    }
 
     // Cute expressive eyes oriented slightly by facing direction
     const fx = (entity.facing?.x || 0) * 1.6;

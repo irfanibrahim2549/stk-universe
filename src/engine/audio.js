@@ -128,23 +128,68 @@ export class SoundEngine {
     });
   }
 
-  playKentongan() {
-    if (!this.canPlay()) return;
+  playKentongan(force = false) {
+    if (force && !this.ctx) {
+      this.init();
+    } else if (force && this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+    if (!force && !this.canPlay()) return;
+    if (!this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    // Resonant wooden bamboo tok-tok-tok!
+    const dest = force ? this.ctx.destination : this.masterGain;
+    const volScale = force ? 0.36 : 1.0;
+
+    // Authentic hollow bamboo kentongan: resonant body + wooden harmonic + mallet knock!
     [0, 0.22, 0.44].forEach((offset, idx) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      const pitch = idx === 2 ? 520 : 440;
-      osc.frequency.setValueAtTime(pitch, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(pitch * 0.72, now + offset + 0.14);
-      gain.gain.setValueAtTime(0.32, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
-      osc.connect(gain);
-      gain.connect(this.masterGain);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.19);
+      const t = now + offset;
+      const baseFreq = idx === 2 ? 495 : idx === 1 ? 430 : 410;
+
+      // Hollow bamboo fundamental
+      const osc1 = this.ctx.createOscillator();
+      const g1 = this.ctx.createGain();
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(baseFreq * 1.15, t);
+      osc1.frequency.exponentialRampToValueAtTime(baseFreq * 0.78, t + 0.13);
+      g1.gain.setValueAtTime(0.45 * volScale, t);
+      g1.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc1.connect(g1);
+      g1.connect(dest);
+      osc1.start(t);
+      osc1.stop(t + 0.2);
+
+      // Hollow woody overtone (makes it sound like slit bamboo, not a beep!)
+      const osc2 = this.ctx.createOscillator();
+      const g2 = this.ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(baseFreq * 2.42, t);
+      osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.95, t + 0.08);
+      g2.gain.setValueAtTime(0.24 * volScale, t);
+      g2.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      osc2.connect(g2);
+      g2.connect(dest);
+      osc2.start(t);
+      osc2.stop(t + 0.12);
+
+      // Crisp short wood-tap transient noise
+      const clickLen = Math.floor(this.ctx.sampleRate * 0.025);
+      const buf = this.ctx.createBuffer(1, clickLen, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < clickLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (clickLen * 0.28));
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1100, t);
+      bp.Q.setValueAtTime(3.2, t);
+      const gn = this.ctx.createGain();
+      gn.gain.setValueAtTime(0.35 * volScale, t);
+      noise.connect(bp);
+      bp.connect(gn);
+      gn.connect(dest);
+      noise.start(t);
     });
   }
 

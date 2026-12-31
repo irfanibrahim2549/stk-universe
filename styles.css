@@ -2039,9 +2039,154 @@ body.is-fighting .activity-banner {
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* BARISTA MINI-GAME */
+/* BARISTA POV CUSTOMER-SERVING MINI-GAME */
 .barista-sheet {
-  max-width: 460px;
+  max-width: 560px;
+}
+
+.barista-pov-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #18181b;
+  background: linear-gradient(180deg, #facc15 0%, #eab308 58%, #18181b 58%, #18181b 66%, #dc2626 66%);
+  margin-bottom: 12px;
+  padding-top: 8px;
+}
+
+.ba-sachet-rack {
+  display: flex;
+  justify-content: space-around;
+  padding: 0 18px 8px;
+  border-bottom: 2px dashed rgba(24, 24, 27, 0.35);
+}
+
+.ba-sachet {
+  width: 20px;
+  height: 26px;
+  border-radius: 3px;
+  border: 1.5px solid #18181b;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.ba-customer-area {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 14px 8px;
+  min-height: 118px;
+}
+
+.ba-customer-avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ba-customer-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: #16a34a;
+  border: 3px solid #18181b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.ba-customer-tag {
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 2px 8px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.ba-customer-tag span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ba-customer-tag small {
+  font-size: 9px;
+  color: #cbd5e1;
+}
+
+.ba-customer-bubble {
+  background: #ffffff;
+  color: #18181b;
+  border: 2.5px solid #18181b;
+  border-radius: 14px;
+  padding: 8px 12px;
+  max-width: 240px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.ba-bubble-line {
+  font-size: 11px;
+  font-weight: 600;
+  color: #52525b;
+  margin-bottom: 3px;
+}
+
+.ba-bubble-order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ba-bubble-order strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #dc2626;
+}
+
+.ba-counter-top {
+  background: #d97706;
+  border-top: 3px solid #78350f;
+  padding: 7px 12px;
+  text-align: center;
+}
+
+.ba-feedback {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fef3c7;
+}
+
+.ba-feedback.is-ok {
+  color: #bbf7d0;
+}
+
+.ba-feedback.is-bad {
+  color: #fecaca;
+}
+
+.ba-counter-front {
+  background: #dc2626;
+  border-top: 4px solid #18181b;
+  padding: 6px 12px;
+  text-align: center;
+  color: #fef08a;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.barista-pov-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 560px) {
+  .barista-pov-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .barista-stats {
@@ -2333,8 +2478,187 @@ body.is-fighting .chat-bar,
 body.is-padel .chat-bar,
 body.is-futsal .chat-bar,
 body.is-billiard .chat-bar,
-body.is-race .chat-bar {
+body.is-race .chat-bar,
+body.is-barista .chat-bar,
+body.is-barista .hud-top-left,
+body.is-barista .hud-top-right,
+body.is-barista .hud-bottom-left,
+body.is-barista .hud-bottom-right,
+body.is-barista .bg-music-dock {
   display: none;
+}
+
+/* SIMPLE ONBOARDING & CHARACTER CREATOR */
+.welcome-creator-card {
+  width: min(560px, calc(100vw - 24px));
+  padding: 22px 24px;
+}
+
+.welcome-title-sm {
+  font-size: 26px !important;
+  margin: 6px 0 14px !important;
+}
+
+.creator-layout {
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+.creator-preview-box {
+  flex: 0 0 156px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 12px 8px;
+}
+
+.char-preview-svg {
+  width: 118px;
+  height: 138px;
+  display: block;
+}
+
+.pv-name-label {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.22);
+  border: 1px solid rgba(251, 146, 60, 0.55);
+  color: #fed7aa;
+  font-size: 11.5px;
+  font-weight: 800;
+  max-width: 136px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creator-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+
+.creator-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.creator-field span,
+.creator-group span {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+}
+
+.creator-field input {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(2, 6, 23, 0.78);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+.creator-field input:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.24);
+}
+
+.creator-error {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fca5a5;
+  margin-top: -5px;
+}
+
+.creator-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.creator-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.creator-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: transform 110ms ease, border-color 110ms ease;
+}
+
+.creator-swatch:hover {
+  transform: scale(1.12);
+}
+
+.creator-swatch.is-active {
+  border-color: #ffffff;
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px #f97316;
+}
+
+.creator-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.creator-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.creator-pill:hover {
+  border-color: rgba(251, 146, 60, 0.7);
+  color: #fff7ed;
+}
+
+.creator-pill.is-active {
+  background: #f97316;
+  border-color: #fed7aa;
+  color: #ffffff;
+}
+
+@media (max-width: 560px) {
+  .creator-layout {
+    flex-direction: column;
+    align-items: center;
+  }
+  .creator-preview-box {
+    width: 100%;
+    flex: none;
+  }
+  .creator-controls {
+    width: 100%;
+  }
 }
 
 /* INTERACTIVE WORLD MAP MODAL (Zero blur backdrop for entry-level PC smoothness) */

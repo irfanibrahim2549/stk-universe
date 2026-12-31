@@ -62,10 +62,15 @@ export class NetClient {
           existing.room = msg.room;
           existing.name = msg.name;
           existing.shirt = msg.shirt;
+          if (msg.hair) existing.hair = msg.hair;
+          if (msg.hairStyle) existing.hairStyle = msg.hairStyle;
+          if (msg.skin) existing.skin = msg.skin;
+          if (msg.pants) existing.pants = msg.pants;
           existing.helmet = msg.helmet || null;
           existing.facing = msg.facing || { x: 0, y: 1 };
           existing.isMoving = Boolean(msg.isMoving);
           existing.sitting = Boolean(msg.sitting);
+          existing.ordering = Boolean(msg.ordering);
           existing.lastSeen = performance.now();
         } else {
           this.remotePlayers.set(msg.id, {
@@ -77,13 +82,15 @@ export class NetClient {
             tx: msg.x,
             ty: msg.y,
             shirt: msg.shirt || '#38bdf8',
-            pants: '#1e293b',
-            skin: '#deb089',
-            hair: '#1c1917',
+            pants: msg.pants || '#1e293b',
+            skin: msg.skin || '#deb089',
+            hair: msg.hair || '#1c1917',
+            hairStyle: msg.hairStyle || 'classic',
             helmet: msg.helmet || null,
             facing: msg.facing || { x: 0, y: 1 },
             isMoving: Boolean(msg.isMoving),
             sitting: Boolean(msg.sitting),
+            ordering: Boolean(msg.ordering),
             bubbleText: '',
             bubbleTimer: 0,
             lastSeen: performance.now(),
@@ -144,9 +151,14 @@ export class NetClient {
           y: Number(state.player.y.toFixed(2)),
           facing: state.player.facing,
           shirt: state.player.shirt,
+          hair: state.player.hair,
+          hairStyle: state.player.hairStyle || 'classic',
+          skin: state.player.skin,
+          pants: state.player.pants,
           helmet: state.player.helmet || null,
           isMoving: state.player.isMoving,
           sitting: state.player.sitting,
+          ordering: Boolean(state.player.ordering),
         })
       );
     }
