@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "build": "node -e \"const fs=require('node:fs'); fs.rmSync('dist',{recursive:true,force:true}); fs.mkdirSync('dist',{recursive:true}); fs.cpSync('index.html','dist/index.html'); fs.cpSync('styles.css','dist/styles.css'); fs.cpSync('src','dist/src',{recursive:true});\""
   }
 }
