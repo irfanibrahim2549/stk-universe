@@ -12,6 +12,11 @@ export class HudManager {
     this.elZoneName = document.getElementById('hud-zone-name');
     this.elZoneSub = document.getElementById('hud-zone-sub');
     this.elMoney = document.getElementById('hud-money');
+    this.elPlayerName = document.getElementById('hud-player-name');
+    this.elProfileBtn = document.getElementById('btn-open-profile');
+    this.elProfileModal = document.getElementById('profile-modal');
+    this.elPmZoneLine = document.getElementById('pm-zone-line');
+    this.elPmMoney = document.getElementById('pm-money');
     this.elHungerBar = document.getElementById('bar-hunger');
     this.elEnergyBar = document.getElementById('bar-energy');
     this.elMoodBar = document.getElementById('bar-mood');
@@ -171,19 +176,21 @@ export class HudManager {
       this.cb.onStartGame(val);
     });
 
-    // Time presets
-    document.querySelectorAll('[data-time-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const hour = Number(btn.getAttribute('data-time-preset'));
-        this.cb.onSetTime(hour);
-      });
-    });
-
-    this.elTimeToggle.addEventListener('click', () => this.cb.onToggleTimePause());
+    // Time controls removed — clock always follows live Asia/Jakarta (WIB) time!
     this.elSoundToggle.addEventListener('click', () => this.cb.onToggleSound());
     if (this.elWeatherToggle) {
       this.elWeatherToggle.addEventListener('click', () => this.cb.onCycleWeather());
     }
+    this.elProfileBtn?.addEventListener('click', () => this.cb.onToggleProfileModal?.());
+    document.querySelectorAll('[data-profile-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-profile-tab');
+        document.querySelectorAll('[data-profile-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        document.getElementById('pm-panel-status')?.classList.toggle('is-hidden', tab !== 'status');
+        document.getElementById('pm-panel-edit')?.classList.toggle('is-hidden', tab !== 'edit');
+        if (tab === 'edit') this.cb.onOpenProfileEditTab?.();
+      });
+    });
     document.getElementById('btn-open-phone')?.addEventListener('click', () => this.cb.onTogglePhone());
     document.getElementById('btn-phone-close')?.addEventListener('click', () => this.closePhone());
     document.getElementById('btn-cancel-gofood')?.addEventListener('click', () => this.cb.onCancelGofood());
@@ -219,14 +226,14 @@ export class HudManager {
       });
     });
 
-    document.getElementById('btn-zoom-in').addEventListener('click', () => this.cb.onZoom(0.14));
-    document.getElementById('btn-zoom-out').addEventListener('click', () => this.cb.onZoom(-0.14));
-    document.getElementById('btn-home-warung').addEventListener('click', () => this.cb.onTeleportHome());
-    document.getElementById('btn-go-psht').addEventListener('click', () => this.cb.onTeleportPsht());
-    document.getElementById('btn-go-mall').addEventListener('click', () => this.cb.onTeleportMall());
-    document.getElementById('btn-go-beach').addEventListener('click', () => this.cb.onTeleportBeach());
-    document.getElementById('btn-go-padel').addEventListener('click', () => this.cb.onTeleportPadel());
-    document.getElementById('btn-go-futsal').addEventListener('click', () => this.cb.onTeleportFutsal());
+    document.getElementById('btn-zoom-in')?.addEventListener('click', () => this.cb.onZoom(0.14));
+    document.getElementById('btn-zoom-out')?.addEventListener('click', () => this.cb.onZoom(-0.14));
+    document.getElementById('btn-home-warung')?.addEventListener('click', () => this.cb.onTeleportHome());
+    document.getElementById('btn-go-psht')?.addEventListener('click', () => this.cb.onTeleportPsht());
+    document.getElementById('btn-go-mall')?.addEventListener('click', () => this.cb.onTeleportMall());
+    document.getElementById('btn-go-beach')?.addEventListener('click', () => this.cb.onTeleportBeach());
+    document.getElementById('btn-go-padel')?.addEventListener('click', () => this.cb.onTeleportPadel());
+    document.getElementById('btn-go-futsal')?.addEventListener('click', () => this.cb.onTeleportFutsal());
     document.getElementById('btn-futsal-exit').addEventListener('click', () => this.cb.onFutsalExit());
     document.getElementById('btn-futsal-return').addEventListener('click', () => this.cb.onFutsalExit());
     document.getElementById('btn-futsal-rematch').addEventListener('click', () => this.cb.onFutsalRematch());
@@ -284,7 +291,7 @@ export class HudManager {
     });
 
     // Click backdrop to close modals
-    [this.elMenuModal, this.elBagModal, this.elQuestModal, this.elBulletinModal, this.elWorldMapModal].forEach((modal) => {
+    [this.elMenuModal, this.elBagModal, this.elQuestModal, this.elBulletinModal, this.elWorldMapModal, this.elProfileModal].forEach((modal) => {
       if (!modal) return;
       modal.addEventListener('click', (e) => {
         if (e.target === modal) this.closeAllModals();
@@ -351,23 +358,27 @@ export class HudManager {
   }
 
   updateHud(state) {
-    // Location badge
-    if (this.elZoneName.textContent !== state.zone.name) {
-      this.elZoneName.textContent = state.zone.name;
-      this.elZoneSub.textContent = state.zone.subtitle;
+    // Location info inside Profile Modal
+    if (this.elPmZoneLine) {
+      this.elPmZoneLine.textContent = `📍 ${state.zone.name}`;
     }
+    const elHeroName = document.getElementById('pm-hero-name');
+    if (elHeroName) elHeroName.textContent = state.player.name || 'Kamu';
 
-    // Player stats
-    this.elMoney.textContent = formatRupiah(state.money);
+    // Compact Profile Pill + Modal Stats
+    const moneyText = formatRupiah(state.money);
+    if (this.elMoney) this.elMoney.textContent = moneyText;
+    if (this.elPmMoney) this.elPmMoney.textContent = moneyText;
+    if (this.elPlayerName) this.elPlayerName.textContent = state.player.name || 'Kamu';
     const hunger = Math.round(state.player.hunger);
     const energy = Math.round(state.player.energy);
     const mood = Math.round(state.player.mood ?? 76);
-    this.elHungerBar.style.width = `${hunger}%`;
-    this.elEnergyBar.style.width = `${energy}%`;
-    this.elMoodBar.style.width = `${mood}%`;
-    this.elHungerVal.textContent = `${hunger}%`;
-    this.elEnergyVal.textContent = `${energy}%`;
-    this.elMoodVal.textContent = `${mood}%`;
+    if (this.elHungerBar) this.elHungerBar.style.width = `${hunger}%`;
+    if (this.elEnergyBar) this.elEnergyBar.style.width = `${energy}%`;
+    if (this.elMoodBar) this.elMoodBar.style.width = `${mood}%`;
+    if (this.elHungerVal) this.elHungerVal.textContent = `${hunger}%`;
+    if (this.elEnergyVal) this.elEnergyVal.textContent = `${energy}%`;
+    if (this.elMoodVal) this.elMoodVal.textContent = `${mood}%`;
 
     // Update Home / Exit Indoor button label
     if (this.elHomeBtnText) {
@@ -398,17 +409,11 @@ export class HudManager {
       this.elBuffPill.classList.add('is-hidden');
     }
 
-    // Time pill
-    this.elClock.textContent = formatClock(state.gameHour);
-    this.elPhaseLabel.textContent = getPhaseLabel(state.timePhase);
-    document.querySelectorAll('[data-time-preset]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-phase') === state.timePhase);
-    });
-    this.elTimeToggle.setAttribute('aria-pressed', String(state.timePaused));
-    this.elTimeToggle.title = state.timePaused ? 'Lanjutkan Waktu' : 'Jeda Waktu';
-    this.elTimeToggle.innerHTML = state.timePaused
-      ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg>`
-      : `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
+    // Real-time Jakarta Clock (WIB) + live Surabaya weather readout!
+    this.elClock.textContent = `${formatClock(state.gameHour)} WIB`;
+    const tempTxt = typeof state.weatherTempC === 'number' ? ` · ${Math.round(state.weatherTempC)}°C` : '';
+    const condTxt = state.weatherLabel ? ` ${state.weatherLabel}` : '';
+    this.elPhaseLabel.textContent = `${getPhaseLabel(state.timePhase)}${tempTxt}${condTxt}`;
 
     // Sound state
     this.elSoundToggle.classList.toggle('is-muted', !state.soundEnabled);
@@ -1146,6 +1151,7 @@ export class HudManager {
     this.elBulletinModal.classList.add('is-hidden');
     this.elPhoneOverlay?.classList.add('is-hidden');
     this.elBaristaOverlay?.classList.add('is-hidden');
+    this.elProfileModal?.classList.add('is-hidden');
     this.closeWorldMap();
     if (alsoCloseDialogue) this.closeDialogue();
   }
@@ -1157,6 +1163,7 @@ export class HudManager {
       !this.elQuestModal.classList.contains('is-hidden') ||
       !this.elBulletinModal.classList.contains('is-hidden') ||
       !this.elDialogue.classList.contains('is-hidden') ||
+      (this.elProfileModal && !this.elProfileModal.classList.contains('is-hidden')) ||
       (this.elWorldMapModal && !this.elWorldMapModal.classList.contains('is-hidden')) ||
       (this.elPhoneOverlay && !this.elPhoneOverlay.classList.contains('is-hidden')) ||
       (this.elBaristaOverlay && !this.elBaristaOverlay.classList.contains('is-hidden'))

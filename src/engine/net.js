@@ -95,6 +95,7 @@ export class NetClient {
             bubbleTimer: 0,
             lastSeen: performance.now(),
           });
+          this.setStatus(this.connected);
         }
       } else if (msg.type === 'chat') {
         const p = this.remotePlayers.get(msg.id);
@@ -105,6 +106,7 @@ export class NetClient {
         if (this.onChat) this.onChat(msg);
       } else if (msg.type === 'leave') {
         this.remotePlayers.delete(msg.id);
+        this.setStatus(this.connected);
       }
     });
   }
@@ -130,12 +132,17 @@ export class NetClient {
   update(dt, state) {
     const now = performance.now();
     // Interpolate remote players smoothly & prune stale ones
+    let pruned = false;
     for (const [id, p] of this.remotePlayers) {
       p.x += (p.tx - p.x) * Math.min(1, dt * 10);
       p.y += (p.ty - p.y) * Math.min(1, dt * 10);
       if (p.bubbleTimer > 0) p.bubbleTimer -= dt;
-      if (now - p.lastSeen > 8000) this.remotePlayers.delete(id);
+      if (now - p.lastSeen > 8000) {
+        this.remotePlayers.delete(id);
+        pruned = true;
+      }
     }
+    if (pruned) this.setStatus(this.connected);
 
     if (!this.connected || !this.ws || this.ws.readyState !== 1) return;
     this.sendTimer -= dt;
