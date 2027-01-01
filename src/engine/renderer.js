@@ -294,7 +294,17 @@ export class IsoRenderer {
           shadowAlpha: 0.2,
           isNightish: true,
         }
-      : state.lighting;
+      : state.weather === 'hujan'
+        ? {
+            ...state.lighting,
+            tintR: 15,
+            tintG: 23,
+            tintB: 42,
+            tintAlpha: Math.max(state.lighting.tintAlpha, 0.22),
+            lampStrength: Math.max(state.lighting.lampStrength, 0.9),
+            isNightish: true,
+          }
+        : state.lighting;
 
     ctx.save();
     ctx.scale(dpr, dpr);
@@ -4119,15 +4129,22 @@ export class IsoRenderer {
     const hy = -32.2 - bob + sitDrop;
     ctx.fillStyle = entity.hair || '#1c1917';
     if (hStyle === 'spiky') {
+      // Tight crown base centered on head so no bald skin shows while spikes stand out clearly
       ctx.beginPath();
-      ctx.moveTo(-7.8, hy + 1.5);
-      ctx.lineTo(-7.5, hy - 5.5);
-      ctx.lineTo(-3.5, hy - 3.5);
-      ctx.lineTo(-1.2, hy - 8.5);
-      ctx.lineTo(1.8, hy - 3.8);
-      ctx.lineTo(4.6, hy - 7.8);
-      ctx.lineTo(7.4, hy - 3.2);
-      ctx.lineTo(8.0, hy + 1.5);
+      ctx.arc(0, hy + 1.7, 7.85, Math.PI * 0.98, Math.PI * 2.02);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-8.0, hy + 0.6);
+      ctx.lineTo(-9.5, hy - 5.5);
+      ctx.lineTo(-5.2, hy - 4.4);
+      ctx.lineTo(-4.8, hy - 10.6);
+      ctx.lineTo(-1.6, hy - 6.0);
+      ctx.lineTo(0.0, hy - 12.5);
+      ctx.lineTo(1.6, hy - 6.0);
+      ctx.lineTo(4.8, hy - 10.6);
+      ctx.lineTo(5.2, hy - 4.4);
+      ctx.lineTo(9.5, hy - 5.5);
+      ctx.lineTo(8.0, hy + 0.6);
       ctx.closePath();
       ctx.fill();
     } else if (hStyle === 'long') {
@@ -4519,21 +4536,41 @@ export class IsoRenderer {
       return;
     }
     if (weather === 'hujan') {
-      ctx.fillStyle = 'rgba(12, 20, 38, 0.34)';
+      ctx.fillStyle = 'rgba(12, 20, 38, 0.22)';
       ctx.fillRect(0, 0, width, height);
-      // Diagonal falling rain streaks!
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
-      ctx.lineWidth = 1.3;
+      const spanW = width + 140;
+      const spanH = height + 100;
+      // Two-layer calm diagonal rain (streak angle matched to fall direction)
+      ctx.lineCap = 'round';
+
+      // Back layer: softer, slower, finer streaks
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.22)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let i = 0; i < 85; i++) {
-        const rx = ((i * 97 + time * 520) % (width + 120)) - 60;
-        const ry = ((i * 131 + time * 760) % (height + 80)) - 40;
+      for (let i = 0; i < 42; i++) {
+        const rawX = (i * 137 - time * 75) % spanW;
+        const rx = (rawX < 0 ? rawX + spanW : rawX) - 70;
+        const ry = ((i * 179 + time * 280) % spanH) - 50;
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 14, ry + 26);
+        ctx.lineTo(rx - 7, ry + 26);
       }
       ctx.stroke();
+
+      // Front layer: longer, clearer raindrops at moderate relaxing speed
+      ctx.strokeStyle = 'rgba(219, 234, 254, 0.34)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (let i = 0; i < 32; i++) {
+        const rawX = (i * 193 + 57 - time * 110) % spanW;
+        const rx = (rawX < 0 ? rawX + spanW : rawX) - 70;
+        const ry = ((i * 227 + 41 + time * 410) % spanH) - 50;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 10, ry + 37);
+      }
+      ctx.stroke();
+
       if (lightningAlpha > 0.01) {
-        ctx.fillStyle = `rgba(224, 242, 254, ${lightningAlpha})`;
+        ctx.fillStyle = `rgba(224, 242, 254, ${lightningAlpha * 0.65})`;
         ctx.fillRect(0, 0, width, height);
       }
     }

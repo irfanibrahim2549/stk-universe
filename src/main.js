@@ -22,13 +22,34 @@ const canvas = document.getElementById('world-canvas');
 const renderer = new IsoRenderer(canvas);
 const sound = new SoundEngine();
 
+function getJakartaGameHour() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date());
+    const h = Number(parts.find((p) => p.type === 'hour')?.value || 0) % 24;
+    const m = Number(parts.find((p) => p.type === 'minute')?.value || 0);
+    const s = Number(parts.find((p) => p.type === 'second')?.value || 0);
+    return h + m / 60 + s / 3600;
+  } catch {
+    const now = new Date();
+    return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  }
+}
+
+const initialJakartaHour = getJakartaGameHour();
+
 const state = {
   started: false,
   time: 0,
-  gameHour: 16.5,
-  timePhase: 'sore',
+  gameHour: initialJakartaHour,
+  timePhase: getTimePhase(initialJakartaHour),
   timePaused: false,
-  timeSpeed: 0.055,
+  timeSpeed: 0,
   soundEnabled: false,
   money: 100000,
   world: buildWorldData(),
@@ -39,7 +60,7 @@ const state = {
   inventory: [],
   particles: [],
   zone: getZoneAt(17.5, 19.0),
-  lighting: sampleLighting(16.5),
+  lighting: sampleLighting(initialJakartaHour),
   camera: {
     x: 17.5,
     y: 17.2,
@@ -452,6 +473,127 @@ const HAIR_STYLES = [
   { id: 'peci', label: 'Peci' },
 ];
 
+function getHairSvgMarkup(hStyle, hCol) {
+  if (hStyle === 'spiky') {
+    return `<path d="M43.5,41.5 A16.5,15.5 0 0,1 76.5,41.5 Z" fill="${hCol}"/><polygon points="43,40 39,26 48,30 48,18 55,27 60,14 65,27 72,18 72,30 81,26 77,40" fill="${hCol}"/>`;
+  }
+  if (hStyle === 'long') {
+    return `<rect x="41" y="37" width="8" height="32" rx="4" fill="${hCol}"/><rect x="71" y="37" width="8" height="32" rx="4" fill="${hCol}"/><path d="M43,42 A17,17 0 0,1 77,42 Z" fill="${hCol}"/>`;
+  }
+  if (hStyle === 'bun') {
+    return `<circle cx="60" cy="23" r="8.5" fill="${hCol}"/><path d="M43.5,42 A16.6,16.6 0 0,1 76.5,42 Z" fill="${hCol}"/>`;
+  }
+  if (hStyle === 'curly') {
+    return `<circle cx="48" cy="35" r="8.5" fill="${hCol}"/><circle cx="55" cy="29" r="9" fill="${hCol}"/><circle cx="64" cy="29" r="9" fill="${hCol}"/><circle cx="71" cy="35" r="8.5" fill="${hCol}"/><circle cx="45" cy="41" r="6.5" fill="${hCol}"/><circle cx="75" cy="41" r="6.5" fill="${hCol}"/>`;
+  }
+  if (hStyle === 'peci') {
+    return `<rect x="43" y="25" width="34" height="16" rx="4" fill="${hCol}"/><rect x="44" y="38.5" width="32" height="3" fill="#facc15"/>`;
+  }
+  return `<path d="M43.5,42 A16.6,16.6 0 0,1 76.5,42 Z" fill="${hCol}"/>`;
+}
+
+function updateHudMiniAvatar() {
+  const p = state.player;
+  const hair = getHairSvgMarkup(p.hairStyle || 'classic', p.hair || '#1c1917');
+  const markup = `<g transform="translate(-20, -10) scale(1.0)">
+    <rect x="44" y="58" width="32" height="40" rx="10" fill="${p.shirt || '#f97316'}"/>
+    <circle cx="60" cy="43" r="16" fill="${p.skin || '#deb089'}"/>
+    ${hair}
+    <circle cx="54.5" cy="46" r="2.3" fill="#18181b"/>
+    <circle cx="65.5" cy="46" r="2.3" fill="#18181b"/>
+  </g>`;
+  const svg = document.getElementById('hud-avatar-svg');
+  if (svg) svg.innerHTML = markup;
+  const heroSvg = document.getElementById('pm-hero-avatar-svg');
+  if (heroSvg) heroSvg.innerHTML = markup;
+}
+
+function renderProfileModalEditor() {
+  const p = state.player;
+  const svg = document.getElementById('pm-char-svg');
+  if (svg) {
+    const hair = getHairSvgMarkup(p.hairStyle || 'classic', p.hair || '#1c1917');
+    svg.innerHTML = `
+      <ellipse cx="60" cy="124" rx="28" ry="9" fill="rgba(249,115,22,0.28)" stroke="#f97316" stroke-width="2"/>
+      <ellipse cx="60" cy="124" rx="22" ry="7" fill="rgba(15,23,42,0.4)"/>
+      <rect x="49" y="96" width="9" height="24" rx="4.5" fill="${p.pants || '#1e293b'}"/>
+      <rect x="62" y="96" width="9" height="24" rx="4.5" fill="${p.pants || '#1e293b'}"/>
+      <rect x="44" y="58" width="32" height="42" rx="10" fill="${p.shirt || '#f97316'}"/>
+      <rect x="34" y="62" width="9" height="28" rx="4.5" fill="${p.skin || '#deb089'}"/>
+      <rect x="77" y="62" width="9" height="28" rx="4.5" fill="${p.skin || '#deb089'}"/>
+      <circle cx="60" cy="43" r="16" fill="${p.skin || '#deb089'}"/>
+      ${hair}
+      <circle cx="54.5" cy="46" r="2.3" fill="#18181b"/>
+      <circle cx="65.5" cy="46" r="2.3" fill="#18181b"/>
+    `;
+  }
+  const nm = document.getElementById('pm-name-preview');
+  if (nm) nm.textContent = p.name || 'Kamu';
+}
+
+function initProfileModalEditor() {
+  const input = document.getElementById('pm-input-name');
+  if (input) {
+    input.value = state.player.name || '';
+    input.oninput = () => {
+      const val = input.value.trim();
+      const nm = document.getElementById('pm-name-preview');
+      if (nm) nm.textContent = val || 'Kamu';
+    };
+  }
+  const styleWrap = document.getElementById('pm-swatches-hair-style');
+  if (styleWrap) {
+    styleWrap.innerHTML = '';
+    HAIR_STYLES.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `creator-pill ${(state.player.hairStyle || 'classic') === st.id ? 'is-active' : ''}`;
+      btn.textContent = st.label;
+      btn.addEventListener('click', () => {
+        state.player.hairStyle = st.id;
+        styleWrap.querySelectorAll('.creator-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderProfileModalEditor();
+        updateHudMiniAvatar();
+      });
+      styleWrap.appendChild(btn);
+    });
+  }
+  ['hair', 'skin', 'shirt', 'pants'].forEach((part) => {
+    const wrap = document.getElementById(`pm-swatches-${part}`);
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    CREATOR_OPTIONS[part].forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `creator-swatch ${state.player[part] === opt.color ? 'is-active' : ''}`;
+      btn.style.background = opt.color;
+      btn.title = opt.label;
+      btn.addEventListener('click', () => {
+        state.player[part] = opt.color;
+        wrap.querySelectorAll('.creator-swatch').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderProfileModalEditor();
+        updateHudMiniAvatar();
+      });
+      wrap.appendChild(btn);
+    });
+  });
+  const saveBtn = document.getElementById('btn-save-profile');
+  if (saveBtn) {
+    saveBtn.onclick = () => {
+      const val = input ? input.value.trim() : '';
+      if (val) state.player.name = val.slice(0, 16);
+      state.profileDone = true;
+      saveGame();
+      updateHudMiniAvatar();
+      hud.updateHud(state);
+      hud.closeAllModals();
+      sound.playComplete();
+      hud.showToast(`Profil disimpan: ${state.player.name}!`, 'success');
+    };
+  }
+  renderProfileModalEditor();
+}
+
 function updateCharacterPreview() {
   const setFill = (id, col) => {
     const el = document.getElementById(id);
@@ -461,19 +603,7 @@ function updateCharacterPreview() {
   const hStyle = state.player.hairStyle || 'classic';
   const hLayer = document.getElementById('pv-hair-layer');
   if (hLayer) {
-    if (hStyle === 'spiky') {
-      hLayer.innerHTML = `<polygon points="43,43 44,27 52,32 58,20 64,31 70,22 76,32 77,43" fill="${hCol}"/>`;
-    } else if (hStyle === 'long') {
-      hLayer.innerHTML = `<rect x="41" y="37" width="8" height="32" rx="4" fill="${hCol}"/><rect x="71" y="37" width="8" height="32" rx="4" fill="${hCol}"/><path d="M43,42 A17,17 0 0,1 77,42 Z" fill="${hCol}"/>`;
-    } else if (hStyle === 'bun') {
-      hLayer.innerHTML = `<circle cx="60" cy="23" r="8.5" fill="${hCol}"/><path d="M43.5,42 A16.6,16.6 0 0,1 76.5,42 Z" fill="${hCol}"/>`;
-    } else if (hStyle === 'curly') {
-      hLayer.innerHTML = `<circle cx="48" cy="35" r="8.5" fill="${hCol}"/><circle cx="55" cy="29" r="9" fill="${hCol}"/><circle cx="64" cy="29" r="9" fill="${hCol}"/><circle cx="71" cy="35" r="8.5" fill="${hCol}"/><circle cx="45" cy="41" r="6.5" fill="${hCol}"/><circle cx="75" cy="41" r="6.5" fill="${hCol}"/>`;
-    } else if (hStyle === 'peci') {
-      hLayer.innerHTML = `<rect x="43" y="25" width="34" height="16" rx="4" fill="${hCol}"/><rect x="44" y="38.5" width="32" height="3" fill="#facc15"/>`;
-    } else {
-      hLayer.innerHTML = `<path d="M43.5,42 A16.6,16.6 0 0,1 76.5,42 Z" fill="${hCol}"/>`;
-    }
+    hLayer.innerHTML = getHairSvgMarkup(hStyle, hCol);
   }
   setFill('pv-head', state.player.skin);
   setFill('pv-arm-l', state.player.skin);
@@ -481,12 +611,14 @@ function updateCharacterPreview() {
   setFill('pv-shirt', state.player.shirt);
   setFill('pv-leg-l', state.player.pants);
   setFill('pv-leg-r', state.player.pants);
+  updateHudMiniAvatar();
 }
 
 function initCharacterCreator() {
   // Returning players skip straight into gameplay!
   if (state.profileDone) {
     state.started = true;
+    updateHudMiniAvatar();
     document.getElementById('welcome-overlay')?.classList.add('is-hidden');
     return;
   }
@@ -1128,6 +1260,36 @@ document.querySelectorAll('[data-t-act]').forEach((btn) => {
   });
 });
 
+// === LIVE REAL-TIME SURABAYA WEATHER (Open-Meteo, free, no API key!) ===
+function mapWmoToWeather(code) {
+  if (code <= 1) return { mode: 'cerah', label: 'Cerah' };
+  if (code === 2 || code === 3 || code === 45 || code === 48) return { mode: 'mendung', label: 'Mendung' };
+  return { mode: 'hujan', label: 'Hujan' };
+}
+
+async function fetchSurabayaWeather(showToast = false) {
+  try {
+    const res = await fetch(
+      'https://api.open-meteo.com/v1/forecast?latitude=-7.2575&longitude=112.7521&current=weather_code,temperature_2m&timezone=Asia%2FJakarta'
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    const cur = data?.current;
+    if (!cur) return;
+    const mapped = mapWmoToWeather(Number(cur.weather_code ?? 0));
+    state.weather = mapped.mode;
+    state.weatherLabel = `${mapped.label} · Surabaya`;
+    if (typeof cur.temperature_2m === 'number') state.weatherTempC = cur.temperature_2m;
+    hud.updateHud(state);
+    if (showToast) {
+      const t = typeof state.weatherTempC === 'number' ? ` ${Math.round(state.weatherTempC)}°C` : '';
+      hud.showToast(`Cuaca asli Surabaya:${t} ${mapped.label}`);
+    }
+  } catch {
+    // offline fallback: keep current weather silently
+  }
+}
+
 const hud = new HudManager({
   onStartGame(chosenName = '') {
     if (chosenName) {
@@ -1174,6 +1336,20 @@ const hud = new HudManager({
     } else {
       hud.openPhone(state, PHONE_GPS, getBeltRank(), PHONE_OUTFITS);
     }
+  },
+  onToggleProfileModal() {
+    sound.playClick();
+    const el = document.getElementById('profile-modal');
+    if (el && !el.classList.contains('is-hidden')) {
+      hud.closeAllModals();
+    } else {
+      hud.closeAllModals();
+      initProfileModalEditor();
+      el?.classList.remove('is-hidden');
+    }
+  },
+  onOpenProfileEditTab() {
+    initProfileModalEditor();
   },
   onToggleWorldMap() {
     sound.playClick();
@@ -2696,11 +2872,64 @@ function getMoveDirFromEvent(e) {
   return null;
 }
 
+const elChatFeed = document.getElementById('chat-feed');
+const elChatTicker = document.getElementById('chat-ticker');
+let chatTickerTimer = null;
+
+function pushChatPreview(name, text, isSelf = false) {
+  const safeName = String(name || 'Warga').slice(0, 16);
+  const safeText = String(text || '').slice(0, 80);
+  if (!safeText) return;
+
+  // Desktop preview feed (keep latest 5 messages)
+  if (elChatFeed) {
+    const item = document.createElement('div');
+    item.className = `chat-feed-item${isSelf ? ' is-self' : ''}`;
+    const strong = document.createElement('strong');
+    strong.textContent = `${safeName}:`;
+    item.appendChild(strong);
+    item.appendChild(document.createTextNode(safeText));
+    elChatFeed.appendChild(item);
+    while (elChatFeed.children.length > 5) {
+      elChatFeed.removeChild(elChatFeed.firstElementChild);
+    }
+  }
+
+  // Mobile one-shot left-to-right top ticker
+  if (elChatTicker) {
+    elChatTicker.classList.remove('is-running', 'is-hidden');
+    elChatTicker.textContent = '';
+    const strong = document.createElement('strong');
+    strong.textContent = `${safeName}:`;
+    elChatTicker.appendChild(strong);
+    elChatTicker.appendChild(document.createTextNode(safeText));
+    // Force reflow so animation replays cleanly for each new message
+    void elChatTicker.offsetWidth;
+    elChatTicker.classList.add('is-running');
+    if (chatTickerTimer) clearTimeout(chatTickerTimer);
+    chatTickerTimer = setTimeout(() => {
+      elChatTicker.classList.remove('is-running');
+      elChatTicker.classList.add('is-hidden');
+    }, 5600);
+  }
+}
+
+const elOnlineBadge = document.getElementById('online-count-badge');
+const elOnlineNum = document.getElementById('online-count-num');
+
 const net = new NetClient(
   (msg) => {
-    hud.showToast(`${msg.name}: ${msg.text}`);
+    pushChatPreview(msg.name, msg.text, false);
   },
-  () => {}
+  (isOnline, count) => {
+    if (elOnlineBadge) {
+      elOnlineBadge.classList.toggle('is-offline', !isOnline);
+      elOnlineBadge.title = isOnline ? `${count} pemain online` : 'Mode lokal (offline)';
+    }
+    if (elOnlineNum) {
+      elOnlineNum.textContent = String(isOnline ? Math.max(1, count) : 1);
+    }
+  }
 );
 state.remotePlayersInRoom = [];
 
@@ -2715,6 +2944,7 @@ if (elChatBar && elChatInput) {
     if (!txt) return;
     state.player.bubbleText = txt;
     state.player.bubbleTimer = 5.2;
+    pushChatPreview(state.player.name || 'Kamu', txt, true);
     sound.playClick();
     net.sendChat(txt, state);
   });
@@ -3186,9 +3416,8 @@ function update(dt) {
   }
 
   // 1. Dynamic time-of-day progression
-  if (!state.timePaused) {
-    state.gameHour = (state.gameHour + dt * state.timeSpeed) % 24;
-  }
+  // Always sync game clock to live universal Jakarta time (Asia/Jakarta, WIB)
+  state.gameHour = getJakartaGameHour();
   state.timePhase = getTimePhase(state.gameHour);
   state.lighting = sampleLighting(state.gameHour);
   if (!state.activeInterior) {
@@ -3576,4 +3805,6 @@ function loop(now) {
 }
 
 hud.updateHud(state);
+fetchSurabayaWeather(false);
+setInterval(() => fetchSurabayaWeather(false), 10 * 60 * 1000);
 requestAnimationFrame(loop);

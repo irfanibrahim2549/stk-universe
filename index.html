@@ -15,81 +15,20 @@
   <body>
     <canvas id="world-canvas" aria-label="Dunia Open World Isometrik Warung STK"></canvas>
 
-    <!-- TOP-LEFT HUD: Location & Stats -->
-    <header class="hud-top-left">
-      <div class="glass-card location-card">
-        <div class="brand-badge">STK</div>
-        <div class="location-info">
-          <strong id="hud-zone-name">Warung STK</strong>
-          <span id="hud-zone-sub">Pusat Tongkrongan &amp; Kuliner</span>
+    <!-- TOP-LEFT HUD: Compact Profile Pill + Tas, Misi, HP -->
+    <header class="hud-top-left hud-top-bar">
+      <button id="btn-open-profile" type="button" class="glass-card profile-hud-card" title="Klik untuk lihat Dompet, Status & Edit Profil" aria-label="Buka Profil">
+        <div class="profile-avatar-ring">
+          <svg id="hud-avatar-svg" viewBox="0 0 80 80" class="hud-avatar-svg" aria-hidden="true"></svg>
         </div>
-      </div>
+        <div class="profile-hud-meta">
+          <strong id="hud-player-name">Kamu</strong>
+          <span id="hud-money" class="tabular profile-hud-money">Rp 100.000</span>
+        </div>
+      </button>
 
-      <div class="glass-card stats-card">
-        <div class="stat-money">
-          <span class="stat-label">Dompet</span>
-          <strong id="hud-money" class="tabular">Rp 100.000</strong>
-        </div>
-        <div class="stat-bars">
-          <div class="stat-row">
-            <span>Kenyang</span>
-            <div class="bar-track"><div id="bar-hunger" class="bar-fill bar-hunger" style="width: 74%"></div></div>
-            <span id="val-hunger" class="tabular stat-num">74%</span>
-          </div>
-          <div class="stat-row">
-            <span>Energi</span>
-            <div class="bar-track"><div id="bar-energy" class="bar-fill bar-energy" style="width: 84%"></div></div>
-            <span id="val-energy" class="tabular stat-num">84%</span>
-          </div>
-          <div class="stat-row">
-            <span>Senang</span>
-            <div class="bar-track"><div id="bar-mood" class="bar-fill bar-mood" style="width: 76%"></div></div>
-            <span id="val-mood" class="tabular stat-num">76%</span>
-          </div>
-        </div>
-        <div id="hud-buff-pill" class="buff-pill is-hidden"></div>
-      </div>
-    </header>
-
-    <!-- TOP-RIGHT HUD: Dynamic Time Cycle & Controls -->
-    <aside class="hud-top-right">
-      <div class="glass-card time-card">
-        <div class="time-top">
-          <div class="time-readout">
-            <span id="hud-clock" class="clock tabular">16:30</span>
-            <span id="hud-phase-label" class="phase-label">Senja Golden Hour</span>
-          </div>
-          <div class="time-icon-actions">
-            <button id="btn-weather-toggle" type="button" class="icon-btn weather-btn" title="Ganti Cuaca (Cerah/Mendung/Hujan)" aria-label="Ganti cuaca">☀️</button>
-            <button id="btn-time-toggle" type="button" class="icon-btn" title="Jeda Waktu" aria-label="Jeda atau lanjutkan waktu">
-              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-            </button>
-            <button id="btn-sound-toggle" type="button" class="icon-btn is-muted" title="Nyalakan Suara" aria-label="Nyalakan atau matikan suara">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="time-presets" role="group" aria-label="Pilih waktu">
-          <button type="button" class="preset-btn" data-time-preset="8" data-phase="pagi">Pagi</button>
-          <button type="button" class="preset-btn" data-time-preset="12.5" data-phase="siang">Siang</button>
-          <button type="button" class="preset-btn is-active" data-time-preset="17.1" data-phase="sore">Sore</button>
-          <button type="button" class="preset-btn" data-time-preset="20.5" data-phase="malam">Malam</button>
-        </div>
-      </div>
-
-      <div class="zoom-stack">
-        <button id="btn-zoom-in" type="button" class="icon-btn glass-btn" title="Perbesar" aria-label="Perbesar kamera">+</button>
-        <button id="btn-zoom-out" type="button" class="icon-btn glass-btn" title="Perkecil" aria-label="Perkecil kamera">−</button>
-      </div>
-    </aside>
-
-    <!-- BOTTOM-LEFT HUD: Action Dock & Controls Hint -->
-    <nav class="hud-bottom-left" aria-label="Aksi cepat">
-      <div class="dock-row">
-        <button id="btn-open-bag" type="button" class="dock-btn">
+      <div class="top-quick-actions" aria-label="Menu cepat">
+        <button id="btn-open-bag" type="button" class="dock-btn top-dock-btn" title="Buka Tas [I]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 8h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l1-12Z"/>
             <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
@@ -98,7 +37,7 @@
           <em id="bag-count" class="badge tabular is-empty">0</em>
         </button>
 
-        <button id="btn-open-quests" type="button" class="dock-btn">
+        <button id="btn-open-quests" type="button" class="dock-btn top-dock-btn" title="Lihat Misi [Q]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
             <rect x="9" y="3" width="6" height="4" rx="1"/>
@@ -108,44 +47,54 @@
           <em id="quest-count" class="badge tabular">3</em>
         </button>
 
-        <button id="btn-home-warung" type="button" class="dock-btn dock-accent">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
-          </svg>
-          <span id="btn-home-text">Ke Warung STK</span>
-        </button>
-
-        <button id="btn-go-psht" type="button" class="dock-btn dock-psht">
-          <span>⚔ Markas PSHT</span>
-        </button>
-
-        <button id="btn-go-mall" type="button" class="dock-btn dock-mall">
-          <span>🏬 Grand City</span>
-        </button>
-
-        <button id="btn-go-beach" type="button" class="dock-btn dock-beach">
-          <span>🏄 Pantai</span>
-        </button>
-
-        <button id="btn-go-padel" type="button" class="dock-btn dock-padel">
-          <span>🎾 Padel</span>
-        </button>
-
-        <button id="btn-go-futsal" type="button" class="dock-btn dock-futsal">
-          <span>⚽ Futsal 5v5</span>
-        </button>
-
-        <button id="btn-open-phone" type="button" class="dock-btn dock-phone" title="Buka HP Smartphone [Tab]">
+        <button id="btn-open-phone" type="button" class="dock-btn top-dock-btn dock-phone" title="Buka HP Smartphone [Tab]">
           <span>📱 HP</span>
         </button>
       </div>
+    </header>
+
+    <!-- TOP-RIGHT HUD: Real-Time Jakarta Clock (WIB) & Controls -->
+    <aside class="hud-top-right">
+      <div class="glass-card time-card">
+        <div class="time-top">
+          <div class="time-readout">
+            <span id="hud-clock" class="clock tabular">13:51 WIB</span>
+            <span id="hud-phase-label" class="phase-label">Waktu Jakarta (WIB)</span>
+          </div>
+          <div class="time-icon-actions">
+            <button id="btn-weather-toggle" type="button" class="icon-btn weather-btn" title="Ganti Cuaca (Cerah/Mendung/Hujan)" aria-label="Ganti cuaca">☀️</button>
+            <button id="btn-sound-toggle" type="button" class="icon-btn is-muted" title="Nyalakan Suara" aria-label="Nyalakan atau matikan suara">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="zoom-stack">
+        <button id="btn-zoom-in" type="button" class="icon-btn glass-btn" title="Perbesar" aria-label="Perbesar kamera">+</button>
+        <button id="btn-zoom-out" type="button" class="icon-btn glass-btn" title="Perkecil" aria-label="Perkecil kamera">−</button>
+      </div>
+    </aside>
+
+    <!-- BOTTOM-LEFT HUD: Minimal Controls Hint (Quick map shortcuts moved to World Map [M]!) -->
+    <nav class="hud-bottom-left" aria-label="Kontrol">
       <div class="controls-hint">
         <kbd>WASD</kbd> / Klik Jalan · <kbd>E</kbd> Interaksi · <kbd>M</kbd> Peta · <kbd>Enter</kbd> Chat · <kbd>Tab</kbd> HP · <kbd>I</kbd> Tas
       </div>
     </nav>
 
+    <!-- DESKTOP CHAT PREVIEW FEED (above chat bar) + MOBILE TOP TICKER -->
+    <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+    <div id="chat-ticker" class="chat-ticker is-hidden" aria-live="polite"></div>
+
     <!-- COMPACT IN-GAME CHAT BAR -->
     <form id="chat-bar" class="chat-bar" autocomplete="off">
+      <span id="online-count-badge" class="online-badge is-offline" title="Pemain Online">
+        <i class="online-dot"></i><em id="online-count-num" class="tabular">1</em>
+      </span>
       <input
         id="chat-input"
         type="text"
@@ -684,6 +633,94 @@
           <button type="button" class="phone-tab" data-phone-tab="radio">📻 Radio</button>
         </div>
         <div id="phone-body" class="phone-body"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE MODAL: Sleek Hero Header + Segmented Tabs (Dompet & Status / Edit Profil) -->
+    <div id="profile-modal" class="world-map-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Profil Pemain">
+      <div class="profile-modal-sheet">
+        <div class="pm-hero">
+          <div class="pm-hero-left">
+            <div class="pm-hero-avatar">
+              <svg id="pm-hero-avatar-svg" viewBox="0 0 80 80" class="hud-avatar-svg" aria-hidden="true"></svg>
+            </div>
+            <div class="pm-hero-text">
+              <strong id="pm-hero-name">Kamu</strong>
+              <span id="pm-zone-line">📍 Warkop STK · Surabaya</span>
+            </div>
+          </div>
+          <button id="btn-profile-close" type="button" class="pm-close-btn" data-close-modal aria-label="Tutup Profil">×</button>
+        </div>
+
+        <div class="pm-tabs-wrap">
+          <div class="pm-tabs">
+            <button type="button" class="pm-tab is-active" data-profile-tab="status">Dompet &amp; Status</button>
+            <button type="button" class="pm-tab" data-profile-tab="edit">Edit Profil</button>
+          </div>
+        </div>
+
+        <div id="pm-panel-status" class="pm-panel">
+          <div class="pm-wallet-card">
+            <div class="pm-wallet-meta">
+              <span>Saldo Dompet</span>
+              <strong id="pm-money" class="tabular">Rp 100.000</strong>
+            </div>
+            <span class="pm-wallet-icon" aria-hidden="true">Rp</span>
+          </div>
+
+          <div class="pm-stat-grid">
+            <div class="pm-stat-card">
+              <div class="pm-stat-top"><span>Kenyang</span><strong id="val-hunger" class="tabular">74%</strong></div>
+              <div class="bar-track"><div id="bar-hunger" class="bar-fill bar-hunger" style="width: 74%"></div></div>
+            </div>
+            <div class="pm-stat-card">
+              <div class="pm-stat-top"><span>Energi</span><strong id="val-energy" class="tabular">84%</strong></div>
+              <div class="bar-track"><div id="bar-energy" class="bar-fill bar-energy" style="width: 84%"></div></div>
+            </div>
+            <div class="pm-stat-card">
+              <div class="pm-stat-top"><span>Senang</span><strong id="val-mood" class="tabular">76%</strong></div>
+              <div class="bar-track"><div id="bar-mood" class="bar-fill bar-mood" style="width: 76%"></div></div>
+            </div>
+          </div>
+
+          <div id="hud-buff-pill" class="buff-pill is-hidden"></div>
+        </div>
+
+        <div id="pm-panel-edit" class="pm-panel is-hidden">
+          <div class="pm-edit-layout">
+            <div class="pm-edit-preview">
+              <svg id="pm-char-svg" viewBox="0 0 120 140" class="pm-edit-svg" aria-label="Preview Edit Karakter"></svg>
+              <div id="pm-name-preview" class="pv-name-label">Kamu</div>
+            </div>
+            <div class="creator-controls">
+              <label class="creator-field">
+                <span>Nama</span>
+                <input id="pm-input-name" type="text" maxlength="16" placeholder="Ketik namamu..." autocomplete="off" />
+              </label>
+              <div class="creator-group">
+                <span>Model Rambut</span>
+                <div id="pm-swatches-hair-style" class="creator-pills"></div>
+              </div>
+              <div class="creator-group">
+                <span>Warna Rambut</span>
+                <div id="pm-swatches-hair" class="creator-swatches"></div>
+              </div>
+              <div class="creator-group">
+                <span>Warna Kulit</span>
+                <div id="pm-swatches-skin" class="creator-swatches"></div>
+              </div>
+              <div class="creator-group">
+                <span>Baju</span>
+                <div id="pm-swatches-shirt" class="creator-swatches"></div>
+              </div>
+              <div class="creator-group">
+                <span>Celana</span>
+                <div id="pm-swatches-pants" class="creator-swatches"></div>
+              </div>
+            </div>
+          </div>
+          <button id="btn-save-profile" type="button" class="btn-hero pm-save-btn">Simpan Profil</button>
+        </div>
       </div>
     </div>
 
